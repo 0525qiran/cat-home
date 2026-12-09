@@ -1047,6 +1047,90 @@
   }
   .ai-input:focus{ border-color:rgba(255,210,140,.4); }
   .ai-input::placeholder{ color:rgba(255,244,228,.26); }
+
+  /* ═══════ 展厅：图文卡片 ═══════ */
+  .gallery-grid{
+    padding:4px 18px 10vh;
+    display:flex; flex-direction:column; gap:20px;
+  }
+  .ex-item{
+    border-radius:16px; overflow:hidden;
+    background:rgba(255,255,255,.022);
+    border:1px solid rgba(236,228,208,.08);
+    transition:all .3s;
+  }
+  .ex-item:active{ transform:scale(.99); border-color:rgba(255,210,140,.24); }
+  .ex-item img{
+    width:100%; display:block;
+    aspect-ratio:4/3; object-fit:cover;
+    background:#141210;
+  }
+  .ex-body{ padding:14px 16px 16px; }
+  .ex-cap{
+    font-size:13.5px; line-height:1.9; letter-spacing:.03em;
+    color:rgba(255,248,236,.86);
+    min-height:1.2em;
+  }
+  .ex-cap.placeholder{ color:rgba(255,244,228,.24); font-style:italic; }
+  .ex-date{
+    margin-top:9px; font-size:10px; letter-spacing:.16em;
+    color:rgba(255,244,228,.3);
+  }
+  .ex-del{
+    float:right; width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:rgba(255,238,210,.24); font-size:13px; margin-left:8px;
+  }
+  .ex-del:active{ background:rgba(255,80,80,.12); color:#e88; }
+
+  /* ═══════ 日记：日期装饰卡 ═══════ */
+  #diaryList{ gap:16px; }
+  .d-card{
+    position:relative;
+    padding:18px 18px 16px 74px;
+    border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.03), rgba(255,255,255,.012));
+    border:1px solid rgba(236,228,208,.08);
+    overflow:hidden;
+  }
+  .d-card::before{
+    content:''; position:absolute; left:58px; top:16px; bottom:16px;
+    width:1px; background:linear-gradient(180deg,
+      rgba(255,210,140,0), rgba(255,210,140,.16), rgba(255,210,140,0));
+  }
+  .d-date{
+    position:absolute; left:10px; top:18px; width:40px; text-align:center;
+    font-family:"SF Mono",Consolas,monospace;
+  }
+  .d-date .dd{ font-size:19px; font-weight:600; color:rgba(255,225,175,.92); line-height:1; }
+  .d-date .mm{ margin-top:4px; font-size:9px; letter-spacing:.12em; color:rgba(255,244,228,.34); }
+  .d-text{
+    font-size:14px; line-height:1.95; letter-spacing:.02em;
+    color:rgba(255,248,236,.88);
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .d-meta{
+    margin-top:10px; font-size:10px; letter-spacing:.14em;
+    color:rgba(255,244,228,.26);
+  }
+  .d-del{
+    position:absolute; right:10px; top:10px;
+    width:24px; height:24px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:rgba(255,238,210,.18); font-size:14px;
+  }
+  .d-del:active{ background:rgba(255,80,80,.12); color:#e88; }
+
+  @media (min-width:768px){
+    .gallery-grid{
+      display:grid; grid-template-columns:repeat(2,1fr); gap:20px;
+      padding:4px 28px 10vh;
+    }
+    .ex-item img{ aspect-ratio:16/10; }
+    .d-card{ padding-left:82px; }
+    .d-card::before{ left:66px; }
+    .d-date{ left:14px; }
+  }
 </style>
 </head>
 <body>
@@ -1494,23 +1578,36 @@
   const diaryList = document.getElementById('diaryList');
 
   async function renderDiary() {
-    const items = (await dbAll('diary')).sort((a, b) => b.createdAt - a.createdAt);
+    let items = [];
+    try { items = (await dbAll('diary')).sort((a, b) => b.createdAt - a.createdAt); } catch (e) { items = []; }
     diaryList.innerHTML = '';
     if (!items.length) {
       diaryList.innerHTML = '<div class="empty"><div class="big">📖</div>今天还没写</div>';
       return;
     }
+    const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
     items.forEach(it => {
+      const ts = it.createdAt || Date.now();
+      const d = new Date(ts);
+      const p2 = n => String(n).padStart(2, '0');
       const el = document.createElement('div');
-      el.className = 'card';
-      el.innerHTML = '<div class="del">×</div>'
-        + '<div class="txt"></div>'
-        + '<div class="meta"></div>';
-      el.querySelector('.txt').textContent = it.text;
-      el.querySelector('.meta').textContent = fmtTs(it.createdAt);
-      el.querySelector('.del').addEventListener('click', async e => {
+      el.className = 'd-card';
+      el.innerHTML =
+        '<div class="d-date">'
+        +   '<div class="dd"></div>'
+        +   '<div class="mm"></div>'
+        + '</div>'
+        + '<div class="d-del">×</div>'
+        + '<div class="d-text"></div>'
+        + '<div class="d-meta"></div>';
+      el.querySelector('.dd').textContent = p2(d.getDate());
+      el.querySelector('.mm').textContent = MON[d.getMonth()];
+      el.querySelector('.d-text').textContent = it.text;
+      el.querySelector('.d-meta').textContent =
+        p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' · ' + d.getFullYear();
+      el.querySelector('.d-del').addEventListener('click', async e => {
         e.stopPropagation();
-        await dbDel('diary', it.id);
+        try { await dbDel('diary', it.id); } catch (err) {}
         renderDiary();
       });
       diaryList.appendChild(el);
@@ -1586,8 +1683,15 @@
   fileInput.style.display = 'none';
   document.body.appendChild(fileInput);
 
+  function fmtDate(ts) {
+    const d = new Date(ts || Date.now());
+    const p2 = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
+  }
+
   async function renderGallery() {
-    const items = (await dbAll('gallery')).sort((a, b) => b.createdAt - a.createdAt);
+    let items = [];
+    try { items = (await dbAll('gallery')).sort((a, b) => b.createdAt - a.createdAt); } catch (e) { items = []; }
     galleryList.innerHTML = '';
     if (!items.length) {
       galleryList.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🖼</div>这里会挂你的作品</div>';
@@ -1595,17 +1699,37 @@
     }
     items.forEach(it => {
       const el = document.createElement('div');
-      el.className = 'gallery-item';
-      const url = URL.createObjectURL(it.blob);
-      el.innerHTML = '<img alt=""><div class="cap"></div><div class="del">×</div>';
-      el.querySelector('img').src = url;
-      el.querySelector('.cap').textContent = it.cap || '';
-      el.querySelector('.del').addEventListener('click', async e => {
+      el.className = 'ex-item';
+      el.innerHTML =
+        '<img alt="">'
+        + '<div class="ex-body">'
+        +   '<div class="ex-cap"></div>'
+        +   '<div class="ex-date"></div>'
+        + '</div>';
+      // 云端返回的是 { data, type }；本地是 blob
+      let src = '';
+      if (it.blob) src = URL.createObjectURL(it.blob);
+      else if (it.data) src = 'data:' + (it.type || 'image/jpeg') + ';base64,' + it.data;
+      el.querySelector('img').src = src;
+      const capEl = el.querySelector('.ex-cap');
+      if (it.cap) capEl.textContent = it.cap;
+      else { capEl.textContent = '轻触写一句'; capEl.classList.add('placeholder'); }
+      el.querySelector('.ex-date').textContent = fmtDate(it.createdAt);
+
+      // 点文字区 → 编辑文字
+      el.querySelector('.ex-body').addEventListener('click', async e => {
         e.stopPropagation();
-        URL.revokeObjectURL(url);
-        await dbDel('gallery', it.id);
-        renderGallery();
+        openSheet({
+          title: '给这张写一句话',
+          placeholder: '比如：那天下雪了',
+          value: it.cap || '',
+          cb: async v => {
+            try { await CLOUD.patch('gallery', it.id, { cap: v.text }); } catch (err) {}
+            renderGallery();
+          }
+        });
       });
+
       galleryList.appendChild(el);
     });
   }
