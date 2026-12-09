@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>旅途</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#05060a}
+  body{position:fixed;inset:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+
+  #stage{position:absolute;inset:0;overflow:hidden}
+
+  /* 星空画布 */
+  #sky{position:absolute;inset:0;z-index:0;display:block}
+
+  /* 粒子流画布 */
+  #flow{position:absolute;inset:0;z-index:2;display:block;pointer-events:none}
+
+  /* 暗角 */
+  #veil{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:
+      radial-gradient(ellipse 100% 75% at 50% 45%, rgba(5,6,10,0) 35%, rgba(5,6,10,.85) 100%),
+      linear-gradient(180deg, rgba(5,6,10,.55) 0%, rgba(5,6,10,0) 16%, rgba(5,6,10,0) 74%, rgba(5,6,10,.85) 100%)}
+
+  /* 节点卡片 */
+  .cards{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .card{
+    position:absolute; left:0; top:50%;
+    width:min(66vw, 360px);
+    transform:translate(0,-50%) translateY(18px);
+    opacity:0;
+    transition:opacity .9s cubic-bezier(.2,.8,.3,1), transform .9s cubic-bezier(.2,.8,.3,1);
+    padding:16px 18px;
+    border-radius:14px;
+    background:rgba(12,14,22,.42);
+    border:1px solid rgba(200,215,255,.14);
+    backdrop-filter:blur(12px) saturate(1.1);
+    -webkit-backdrop-filter:blur(12px) saturate(1.1);
+    box-shadow:0 18px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .card.in{ opacity:1; transform:translate(0,-50%) translateY(0); }
+  .card .k{ font-size:10px; letter-spacing:.34em; color:rgba(190,205,240,.5); margin-bottom:9px }
+  .card h2{ font-size:19px; font-weight:400; letter-spacing:.1em; color:rgba(238,242,255,.94);
+    text-shadow:0 0 24px rgba(160,190,255,.35) }
+  .card p{ margin-top:10px; font-size:12.5px; line-height:1.95; letter-spacing:.06em;
+    color:rgba(215,225,250,.62) }
+  .card .thumb{ margin-top:13px; border-radius:9px; overflow:hidden;
+    border:1px solid rgba(200,215,255,.12) }
+  .card .thumb img{ width:100%; display:block; }
+
+  /* 猫 */
+  #cat{
+    position:absolute; z-index:5;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 9%);
+    width:min(18vw,110px); aspect-ratio:1;
+    left:0;
+    background-repeat:no-repeat; background-position:center bottom; background-size:contain;
+    filter:grayscale(1) brightness(2.2) contrast(1.1)
+           drop-shadow(0 0 5px rgba(205,222,255,.55))
+           drop-shadow(0 0 12px rgba(160,190,255,.22));
+    transform:translateX(-50%);
+  }
+  #cat::after{
+    content:''; position:absolute; inset:-30%;
+    background:radial-gradient(circle, rgba(180,205,255,.07) 0%, transparent 58%);
+    pointer-events:none;
+  }
+
+  /* 终点文字 */
+  #end{
+    position:absolute; z-index:60; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    text-align:center; opacity:0;
+    transition:opacity .8s ease;
+    pointer-events:none;
+  }
+  #end.on{ opacity:1 }
+  #end .big{ font-size:22px; letter-spacing:.5em; text-indent:.5em; color:rgba(232,240,255,.9);
+    text-shadow:0 0 40px rgba(160,190,255,.5) }
+  #end .small{ margin-top:16px; font-size:11px; letter-spacing:.32em; color:rgba(200,215,250,.36) }
+
+  /* 重播 */
+  #replay{
+    position:absolute; z-index:7; left:50%; bottom:6%;
+    transform:translateX(-50%);
+    padding:9px 22px; border-radius:999px;
+    font-size:11px; letter-spacing:.24em; color:rgba(215,228,255,.55);
+    border:1px solid rgba(200,215,255,.16);
+    background:rgba(12,14,22,.4); backdrop-filter:blur(8px);
+    opacity:0; pointer-events:none; transition:opacity .8s;
+  }
+  #replay.on{ opacity:1; pointer-events:auto }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="sky"></canvas>
+  <canvas id="flow"></canvas>
+  <div id="veil"></div>
+  <div class="cards" id="cards"></div>
+  <div id="cat"></div>
+  <div id="end"><div class="big">旅 途 未 尽</div><div class="small">路还长，慢慢走</div></div>
+  <div id="replay">再 走 一 次</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ══════════════════════════════════════
+  //  内容：这里以后随便加，加多少都行
+  //  at: 0~1 的位置，title/text/img 自己填
+  // ══════════════════════════════════════
+  const STOPS = [
+    { at: 0.16, k: '起 点', title: '这里开始', text: '一只猫，决定出门走走。', img: '' },
+    { at: 0.42, k: '路 上', title: '走过一些地方', text: '风很大，天很蓝，它没回头。', img: '' },
+    { at: 0.70, k: '夜 里', title: '星星落在身上', text: '它抬头看了一会儿，又继续走。', img: '' },
+    { at: 1.00, k: '未 来', title: '还没走到', text: '', img: '' }   // 最后一个触发"旅途未尽"
+  ];
+
+  const stage = document.getElementById('stage');
+  const veilEl = document.getElementById('veil');
+  const skyCv = document.getElementById('sky');
+  const flowCv = document.getElementById('flow');
+  const skyCtx = skyCv.getContext('2d');
+  const flowCtx = flowCv.getContext('2d');
+  const cardsEl = document.getElementById('cards');
+  const catEl = document.getElementById('cat');
+  const endEl = document.getElementById('end');
+  const replayEl = document.getElementById('replay');
+
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  // ---------- 星空 ----------
+  let stars = [], skyRot = 0;
+
+  function makeStars() {
+    stars = [];
+    const n = Math.round((W * H) / 5200);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.6) * Math.max(W, H) * 0.85;
+      stars.push({
+        a0: a,
+        r: r,
+        sz: 0.4 + Math.random() * 1.5,
+        tw: Math.random() * Math.PI * 2,
+        tws: 0.4 + Math.random() * 1.4,
+        hue: Math.random() < 0.7 ? 210 : 40   // 大部分冷银，少量暖
+      });
+    }
+  }
+
+  function drawSky(t) {
+    skyCtx.clearRect(0, 0, W, H);
+
+    // 极暗的底色 + 中心微光
+    const g = skyCtx.createRadialGradient(W * 0.5, H * 0.46, 0, W * 0.5, H * 0.46, Math.max(W, H) * 0.8);
+    g.addColorStop(0, 'rgba(22,28,46,.55)');
+    g.addColorStop(0.45, 'rgba(10,13,24,.55)');
+    g.addColorStop(1, 'rgba(5,6,10,.96)');
+    skyCtx.fillStyle = g;
+    skyCtx.fillRect(0, 0, W, H);
+
+    // 旋转
+    skyRot += 0.00016;
+
+    const cx = W * 0.5, cy = H * 0.46;
+    for (const s of stars) {
+      const a = s.a0 + skyRot;
+      const x = cx + Math.cos(a) * s.r;
+      const y = cy + Math.sin(a) * s.r * 0.62;   // 压扁，有银河盘的感觉
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+
+      const tw = 0.45 + 0.55 * Math.sin(t * 0.0016 * s.tws + s.tw);
+      const al = (0.14 + tw * 0.62) * (1 - Math.min(1, s.r / (Math.max(W, H) * 0.9)));
+      const col = s.hue === 210
+        ? 'rgba(205,222,255,' + al.toFixed(3) + ')'
+        : 'rgba(255,226,190,' + al.toFixed(3) + ')';
+
+      skyCtx.fillStyle = col;
+      skyCtx.beginPath();
+      skyCtx.arc(x, y, s.sz, 0, Math.PI * 2);
+      skyCtx.fill();
+
+      // 亮的加个十字星芒
+      if (s.sz > 1.3 && tw > 0.7) {
+        skyCtx.strokeStyle = 'rgba(210,228,255,' + (al * 0.5).toFixed(3) + ')';
+        skyCtx.lineWidth = 0.6;
+        skyCtx.beginPath();
+        skyCtx.moveTo(x - s.sz * 3, y); skyCtx.lineTo(x + s.sz * 3, y);
+        skyCtx.moveTo(x, y - s.sz * 3); skyCtx.lineTo(x, y + s.sz * 3);
+        skyCtx.stroke();
+      }
+    }
+  }
+
+  // ---------- 粒子流 ----------
+  // 一条从左到右的曲线，粒子沿着它流动
+  const FLOW_N = 260;
+  let flow = [];
+  let progress = 0;         // 当前实际位置
+  let target = 0;           // 目标位置（节点）
+  let stopIdx = 0;          // 已到的节点序号
+  let arrived = true;       // 是否停在节点上
+  let finished = false;
+
+  function flowY(x) {
+    // 轻微起伏，不要太规则
+    return H * 0.62 + Math.sin(x * 0.0042) * H * 0.045 + Math.sin(x * 0.011 + 1.3) * H * 0.018;
+  }
+
+  function makeFlow() {
+    flow = [];
+    for (let i = 0; i < FLOW_N; i++) {
+      flow.push({
+        t: i / FLOW_N,              // 沿路径的位置
+        off: (Math.random() - 0.5) * 26,  // 垂直于路径的偏移
+        sp: 0.00032 + Math.random() * 0.00042,
+        sz: 0.7 + Math.random() * 2.0,
+        a: 0.42 + Math.random() * 0.58
+      });
+    }
+  }
+
+  function drawFlow(t, dt) {
+    flowCtx.clearRect(0, 0, W, H);
+
+    const headX = progress * (W * 1.02);   // 光流的头部到了哪
+    const tailX = Math.max(0, headX - W * 0.62);  // 尾巴拖多远
+
+    // 主光带
+    flowCtx.save();
+    flowCtx.globalCompositeOperation = 'lighter';
+
+    for (const p of flow) {
+      const x = p.t * W * 1.02;
+      if (x > headX || x < tailX) continue;
+      p.t += p.sp;            // 自己往前流
+      if (p.t > 1) p.t -= 1;
+
+      const y = flowY(x) + p.off;
+      const fade = 1 - Math.abs((x - (headX + tailX) / 2) / ((headX - tailX) / 2 + 1));
+      const al = p.a * Math.max(0, fade);
+
+      flowCtx.fillStyle = 'rgba(198,218,255,' + al.toFixed(3) + ')';
+      flowCtx.beginPath();
+      flowCtx.arc(x, y, p.sz, 0, Math.PI * 2);
+      flowCtx.fill();
+    }
+
+    // 头部亮点
+    if (!finished) {
+      const hy = flowY(headX);
+      const g = flowCtx.createRadialGradient(headX, hy, 0, headX, hy, 46);
+      g.addColorStop(0, 'rgba(225,238,255,.85)');
+      g.addColorStop(0.3, 'rgba(175,205,255,.28)');
+      g.addColorStop(1, 'rgba(120,160,255,0)');
+      flowCtx.fillStyle = g;
+      flowCtx.beginPath();
+      flowCtx.arc(headX, hy, 46, 0, Math.PI * 2);
+      flowCtx.fill();
+    }
+
+    // 已走过的轨迹：外面一层柔光 + 里面一条亮线
+    flowCtx.strokeStyle = 'rgba(140,175,255,.10)';
+    flowCtx.lineWidth = 10;
+    flowCtx.beginPath();
+    for (let x = tailX; x <= headX; x += 6) {
+      const y = flowY(x);
+      if (x === tailX) flowCtx.moveTo(x, y); else flowCtx.lineTo(x, y);
+    }
+    flowCtx.stroke();
+
+    flowCtx.strokeStyle = 'rgba(190,212,255,.30)';
+    flowCtx.lineWidth = 1.2;
+    flowCtx.beginPath();
+    for (let x = tailX; x <= headX; x += 6) {
+      const y = flowY(x);
+      if (x === tailX) flowCtx.moveTo(x, y); else flowCtx.lineTo(x, y);
+    }
+    flowCtx.stroke();
+
+    flowCtx.restore();
+  }
+
+  // ---------- 卡片 ----------
+  function buildCards() {
+    cardsEl.innerHTML = '';
+    STOPS.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.dataset.i = i;
+      // 卡片出现在节点上方或下方，交替
+      const top = (i % 2 === 0) ? '34%' : '62%';
+      el.style.top = top;
+      el.style.left = Math.min(W * 0.5, Math.max(20, s.at * W * 1.02 - W * 0.18)) + 'px';
+      el.innerHTML =
+        '<div class="k"></div><h2></h2><p></p>' +
+        (s.img ? '<div class="thumb"><img src="' + s.img + '" alt=""></div>' : '');
+      el.querySelector('.k').textContent = s.k || '';
+      el.querySelector('h2').textContent = s.title || '';
+      el.querySelector('p').textContent = s.text || '';
+      if (!s.text) el.querySelector('p').style.display = 'none';
+      cardsEl.appendChild(el);
+    });
+  }
+
+  function updateCards() {
+    const nodes = cardsEl.querySelectorAll('.card');
+    // 当前该亮哪一张：progress 已经越过的那一张里，序号最大的
+    let active = -1;
+    nodes.forEach((el, i) => {
+      const st = STOPS[i];
+      if (!st) return;
+      if (progress >= st.at - 0.02) active = i;
+    });
+    nodes.forEach((el, i) => {
+      const st = STOPS[i];
+      if (!st) return;
+      const shown = i <= active;
+      el.classList.toggle('in', shown);
+      // 只有最新那张是实的，旧的退到很淡
+      el.style.opacity = (finished || !shown) ? '0' : (i === active ? '1' : '0');
+      el.style.pointerEvents = 'none';
+    });
+  }
+
+  // ---------- 猫 ----------
+  function updateCat() {
+    // 猫固定贴在屏幕下方，只做横向移动
+    const x = progress * (W * 1.02);
+    catEl.style.left = x + 'px';
+    catEl.style.bottom = (H * 0.075) + 'px';
+  }
+
+  // ---------- 主循环 ----------
+  let last = 0;
+
+  function loop(t) {
+    if (!last) last = t;
+    const dt = Math.min((t - last) / 1000, 0.05);
+    last = t;
+
+    // 平滑靠近目标节点
+    if (!arrived) {
+      const diff = target - progress;
+      progress += diff * Math.min(1, dt * 2.6);
+      if (Math.abs(diff) < 0.0015) {
+        progress = target;
+        arrived = true;
+        // 到达最后一个节点 → 旅途未尽
+        if (stopIdx >= STOPS.length && progress >= 0.985 && !finished) {
+          finished = true;
+          setTimeout(() => {
+            endEl.classList.add('on');
+            replayEl.classList.add('on');
+            if (tip) tip.style.opacity = '0';
+          }, 600);
+        }
+      }
+    }
+
+    drawSky(t);
+    drawFlow(t, dt);
+    updateCat();
+    updateCards();
+
+    // 亮度解锁：从暗到亮，越走越清楚
+    if (veilEl) {
+      const p = Math.min(1, progress);
+      // 暗角从 0.92 降到 0.45
+      veilEl.style.opacity = (0.92 - p * 0.47).toFixed(3);
+    }
+    // 整体亮度也跟着提一点
+    stage.style.filter = 'brightness(' + (0.78 + progress * 0.34).toFixed(3) + ')';
+
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 尺寸 ----------
+  function resize() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    [skyCv, flowCv].forEach(cv => {
+      cv.width = W * DPR; cv.height = H * DPR;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      cv.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0);
+    });
+    makeStars();
+    makeFlow();
+    buildCards();
+  }
+
+  // ---------- 猫的帧 ----------
+  // 用 CSS background-position 切 4 帧（这里假设有 sprite；没有就用单帧加浮动）
+  catEl.style.backgroundImage = "url('assets/cat-walk-1.png')";
+  let catBob = 0;
+  setInterval(() => {
+    catBob = (catBob + 1) % 4;
+    catEl.style.backgroundImage = "url('assets/cat-walk-" + (catBob + 1) + ".png')";
+  }, 180);
+
+  // ---------- 点击：去下一个节点 ----------
+  function goNext() {
+    if (!arrived) return;          // 还在路上，不接受新指令
+    if (finished) return;
+    if (stopIdx >= STOPS.length) return;
+
+    target = STOPS[stopIdx].at;
+    stopIdx++;
+    arrived = false;
+  }
+
+  stage.addEventListener('click', goNext);
+  stage.addEventListener('touchend', function (e) {
+    // 防止和 click 重复触发
+    if (e.cancelable) e.preventDefault();
+    goNext();
+  }, { passive: false });
+
+  // 轻提示：点一下继续
+  const tip = document.createElement('div');
+  tip.id = 'tap-tip';
+  tip.textContent = '轻 触 继 续';
+  tip.style.cssText = 'position:absolute;z-index:8;left:50%;transform:translateX(-50%);'
+    + 'bottom:calc(env(safe-area-inset-bottom,0px) + 20%);'
+    + 'font-size:10px;letter-spacing:.32em;color:rgba(210,225,255,.34);'
+    + 'pointer-events:none;transition:opacity .5s;animation:tapBlink 2.4s ease-in-out infinite';
+  const styleTag = document.createElement('style');
+  styleTag.textContent = '@keyframes tapBlink{0%,100%{opacity:.25}50%{opacity:.75}}';
+  document.head.appendChild(styleTag);
+  stage.appendChild(tip);
+
+  // ---------- 重播 ----------
+  replayEl.addEventListener('click', () => {
+    progress = 0; target = 0; stopIdx = 0; arrived = true; finished = false;
+    endEl.classList.remove('on');
+    replayEl.classList.remove('on');
+    cardsEl.querySelectorAll('.card').forEach(c => c.classList.remove('in'));
+    last = 0;
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
