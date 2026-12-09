@@ -1413,9 +1413,10 @@
 
   // 房间码：第一次打开自动生成，存在浏览器里
   function ensureRoom() {
+    // 默认就用固定房间码，所有设备自动同步
     let r = CLOUD.getRoom();
     if (!r) {
-      r = CLOUD.makeRoom();
+      r = CLOUD.defaultRoom;
       CLOUD.setRoom(r);
     }
     return r;

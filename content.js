@@ -100,7 +100,7 @@ window.CONTENT = {
         icon: '☁',
         title: '云端同步',
         html: `
-          <p>你的数据会同步到云端。换手机、换浏览器，只要输同一个<b>房间码</b>，就能看到同样的东西。</p>
+          <p>数据自动同步到云端。<b>手机和电脑打开就是同一份</b>，不用做任何操作。</p>
           <div class="room-box">
             <div class="room-label">这是你现在的房间码</div>
             <div class="room-row">
@@ -108,7 +108,7 @@ window.CONTENT = {
               <button class="mini-btn" id="copyRoom">复制</button>
             </div>
           </div>
-          <p style="margin-top:18px">在另一台设备上，输这个码：</p>
+          <p style="margin-top:18px">如果你想换一个房间（比如别人的猫窝）：</p>
           <div class="room-row">
             <input class="room-input" id="joinRoom" placeholder="输入房间码" maxlength="24">
             <button class="mini-btn" id="joinBtn">同步</button>

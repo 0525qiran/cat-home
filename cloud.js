@@ -12,6 +12,10 @@ window.CLOUD = (function () {
 
   const ROOM_KEY = 'cat-home-room';
 
+  // ⚠ 固定房间码：所有设备默认用这个，自动同步，不用手输
+  // 想换的话改这里（字母+数字，8~24 位）
+  const DEFAULT_ROOM = 'cathome-qiran-2026';
+
   function headers(extra) {
     return Object.assign({
       'apikey': KEY,
@@ -21,7 +25,7 @@ window.CLOUD = (function () {
   }
 
   function getRoom() {
-    try { return localStorage.getItem(ROOM_KEY) || ''; } catch (e) { return ''; }
+    try { return localStorage.getItem(ROOM_KEY) || DEFAULT_ROOM; } catch (e) { return DEFAULT_ROOM; }
   }
   function setRoom(r) {
     try { localStorage.setItem(ROOM_KEY, r); } catch (e) {}
@@ -61,6 +65,7 @@ window.CLOUD = (function () {
   return {
     url: URL,
     key: KEY,
+    defaultRoom: DEFAULT_ROOM,
     getRoom, setRoom, makeRoom,
 
     /* 读一张表的全部数据 */
