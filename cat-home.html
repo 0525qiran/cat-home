@@ -984,6 +984,24 @@
   @media (min-width:768px){
     #home .bg .bg-layer{ object-position:center center; }
   }
+
+  /* ═══════ 导出/导入 ═══════ */
+  .io-row{ display:flex; gap:10px; margin:18px 0 12px; }
+  .io-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:14px 10px; border-radius:12px;
+    font-size:13px; letter-spacing:.12em;
+    color:rgba(255,244,228,.86);
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,228,190,.16);
+    transition:all .25s;
+  }
+  .io-btn:active{ transform:scale(.97); background:rgba(255,210,140,.14); border-color:rgba(255,210,140,.42); }
+  .io-btn span{ font-size:14px; opacity:.7; }
+  .io-note{
+    font-size:11px; line-height:1.9; color:rgba(255,244,228,.4);
+    min-height:1.2em;
+  }
 </style>
 </head>
 <body>
@@ -1064,6 +1082,19 @@
 <section class="screen page" id="custom">
   <div class="page-head"><div class="back" data-back>‹</div><div class="page-title">自 定 义</div></div>
   <div class="faith">
+
+    <div class="fold">
+      <div class="fold-hd"><div class="ico">📦</div><div class="tt">打包带走 / 放回来</div><div class="ar">›</div></div>
+      <div class="fold-bd"><div class="inner">
+        <p>你写的日记、未来、书签、照片，都存在这台手机的这个浏览器里。</p>
+        <p>换手机、换浏览器、或者清理缓存，这些东西会消失。所以——<b>偶尔打包一次</b>。</p>
+        <div class="io-row">
+          <button class="io-btn" id="btnExport"><span>⬇</span> 打包带走</button>
+          <button class="io-btn" id="btnImport"><span>⬆</span> 放回来</button>
+        </div>
+        <p class="io-note" id="ioNote"></p>
+      </div></div>
+    </div>
 
     <div class="fold">
       <div class="fold-hd"><div class="ico">📦</div><div class="tt">把它变成你自己的</div><div class="ar">›</div></div>
@@ -1800,6 +1831,121 @@
     window.addEventListener('resize', () => { if (home.classList.contains('on')) resize(); });
     resize();
     if (home.classList.contains('on')) start();
+  })();
+
+
+  // ══════════════════════════════════════════
+  //  导出 / 导入
+  // ══════════════════════════════════════════
+  (function () {
+    function blobToB64(blob) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onloadend = () => res(String(r.result).split(',')[1] || '');
+        r.onerror = rej;
+        r.readAsDataURL(blob);
+      });
+    }
+    function b64ToBlob(b64, type) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: type || 'image/jpeg' });
+    }
+    function download(blob, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+    }
+    function stamp() {
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate())
+        + '-' + p2(d.getHours()) + p2(d.getMinutes());
+    }
+
+    const note = document.getElementById('ioNote');
+    function say(txt) { if (note) note.textContent = txt; }
+
+
+    // ---- 用委托，因为按钮是动态生成的 ----
+    document.addEventListener('click', async (e) => {
+      const t = e.target.closest('#btnExport, #btnImport');
+      if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+
+      const noteEl = document.getElementById('ioNote');
+      const say = (txt) => { if (noteEl) noteEl.textContent = txt; };
+
+      if (t.id === 'btnExport') {
+        say('正在打包……');
+        try {
+          const data = {
+            v: 1, app: 'cat-home', at: Date.now(),
+            diary: await dbAll('diary'),
+            future: await dbAll('future'),
+            books: await dbAll('books'),
+            gallery: []
+          };
+          const gal = await dbAll('gallery');
+          for (const g of gal) {
+            data.gallery.push({
+              cap: g.cap || '',
+              createdAt: g.createdAt || Date.now(),
+              type: (g.blob && g.blob.type) || 'image/jpeg',
+              data: await blobToB64(g.blob)
+            });
+          }
+          const text = JSON.stringify(data);
+          download(new Blob([text], { type: 'application/json' }),
+                   'cat-home-' + stamp() + '.json');
+          say('打包好了，' + (text.length/1024).toFixed(1) + ' KB，在手机的"下载"里。');
+        } catch (err) {
+          say('打包失败：' + err.message);
+        }
+      }
+
+      if (t.id === 'btnImport') {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'application/json,.json';
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          say('正在读……');
+          try {
+            const d = JSON.parse(await f.text());
+            if (!d || d.app !== 'cat-home') { say('这不是猫窝的备份文件。'); return; }
+            let n = 0;
+            for (const store of ['diary', 'future', 'gallery', 'books']) {
+              const old = await dbAll(store);
+              for (const o of old) await dbDel(store, o.id);
+            }
+            for (const it of (d.diary || [])) { delete it.id; await dbAdd('diary', it); n++; }
+            for (const it of (d.future || [])) { delete it.id; await dbAdd('future', it); n++; }
+            for (const it of (d.books || [])) { delete it.id; await dbAdd('books', it); n++; }
+            for (const g of (d.gallery || [])) {
+              await dbAdd('gallery', {
+                blob: b64ToBlob(g.data, g.type),
+                cap: g.cap || '',
+                createdAt: g.createdAt || Date.now()
+              });
+              n++;
+            }
+            if (typeof renderDiary === 'function') renderDiary();
+            if (typeof renderFuture === 'function') renderFuture();
+            if (typeof renderGallery === 'function') renderGallery();
+            if (typeof renderWarehouse === 'function') renderWarehouse();
+            say('放进来了 ' + n + ' 条。');
+          } catch (err) {
+            say('读取失败：' + err.message);
+          }
+        };
+        inp.click();
+      }
+    });
   })();
 
   // ══════════════════════════════════════════

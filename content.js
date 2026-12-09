@@ -97,6 +97,19 @@ window.CONTENT = {
     title: '自 定 义',
     folds: [
       {
+        icon: '💾',
+        title: '打包带走 / 放回来',
+        html: `
+          <p>你的日记、未来、书签、照片，都存在这台手机的这个浏览器里。</p>
+          <p>换手机、换浏览器、清理缓存，这些会消失。所以——<b>偶尔打包一次</b>。</p>
+          <div class="io-row">
+            <button class="io-btn" id="btnExport"><span>⬇</span> 打包带走</button>
+            <button class="io-btn" id="btnImport"><span>⬆</span> 放回来</button>
+          </div>
+          <p class="io-note" id="ioNote"></p>
+        `
+      },
+      {
         icon: '📦',
         title: '把它变成你自己的',
         html: `
