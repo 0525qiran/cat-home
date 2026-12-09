@@ -1,3 +1,5 @@
 ﻿[user]
 	name = 0525qiran
 	email = 2961406774@qq.com
+[credential "helperselector"]
+	selected = manager

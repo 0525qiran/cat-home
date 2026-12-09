@@ -907,13 +907,74 @@
   @media (min-width:768px){
     #home .bg.fallback{ background-position:center center; }
   }
+
+  /* ═══════ 文字加大加深 ═══════ */
+  .door .n{
+    font-size: 19px !important;
+    color: rgba(255,248,236,0.74) !important;
+    text-shadow:
+      0 2px 6px rgba(0,0,0,.85),
+      0 4px 28px rgba(0,0,0,.95),
+      0 0 54px rgba(255,196,110,.30) !important;
+  }
+  .door:active .n,
+  .door.lit .n{
+    color: #fff !important;
+  }
+  @media (max-width: 767px){
+    .door{ min-height: 56px !important; }
+    .door .n{ font-size: 20px !important; letter-spacing: .18em !important; text-indent: .18em !important; }
+    .doors{
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 7%) !important;
+      gap: 0 12px !important;
+      padding: 0 22px !important;
+    }
+  }
+
+  /* ═══════ 华为/旧内核降级 ═══════ */
+  @supports not (backdrop-filter: blur(4px)) {
+    .door{ background: rgba(14,12,10,.72) !important; }
+  }
+
+  /* 手机端：cover 但位置偏右下，保住猫窝 */
+  @media (max-width: 767px){
+    #home .bg video{
+      object-fit: cover !important;
+      object-position: 86% 72% !important;
+    }
+  }
+
+  /* ═══════ 横版图 + 代码动效 ═══════ */
+  #home .bg{ overflow:hidden; background:#0a0908; }
+  #home .bg img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:86% 72%;
+    display:block;
+    animation:none !important;
+  }
+  @media (min-width:768px){
+    #home .bg img{ object-position:center center; }
+  }
+
+  /* 动效画布 */
+  #fx{
+    position:absolute; inset:0;
+    z-index:1;
+    pointer-events:none;
+    display:block;
+  }
+  /* veil 要盖在动效上面 */
+  #home .veil{ z-index:2; }
 </style>
 </head>
 <body>
 
 <!-- ══════════ 0. 首页 ══════════ -->
 <section class="screen on" id="home">
-  <div class="bg"><video id="bgVideo" src="assets/home-loop-hd.mp4" poster="assets/home-bg.jpg" autoplay muted loop playsinline preload="auto"></video></div>
+  <div class="bg"><img id="bgImg" src="assets/home-bg.jpg" alt=""></div>
+  <canvas id="fx"></canvas>
   <div class="veil"></div>
   <div id="cat-zone"></div>
   <div id="wall-clock" aria-hidden="true">
@@ -1514,6 +1575,156 @@
     v.addEventListener('stalled', () => { /* 静默 */ });
   })();
 
+
+  // ══════════════════════════════════════════
+  //  首页代码动效：尘埃 / 阳光 / 飞鸟 / 呼吸
+  // ══════════════════════════════════════════
+  (function () {
+    const cv = document.getElementById('fx');
+    const home = document.getElementById('home');
+    if (!cv || !home) return;
+    const ctx = cv.getContext('2d');
+
+    let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let running = false;
+
+    // ---- 尘埃 ----
+    let dust = [];
+    // ---- 飞鸟 ----
+    let birds = [];
+    let nextBird = 4000 + Math.random() * 6000;
+    let birdClock = 0;
+    // ---- 光斑 ----
+    let sunT = 0;
+
+    function makeDust() {
+      dust = [];
+      const n = Math.round(Math.min(70, (W * H) / 9000));
+      for (let i = 0; i < n; i++) {
+        dust.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.10,
+          vy: -0.04 - Math.random() * 0.10,   // 微微上飘
+          r: 0.6 + Math.random() * 1.5,
+          a: 0.08 + Math.random() * 0.28,
+          ph: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnBird() {
+      const dir = Math.random() < 0.5 ? 1 : -1;   // 有的从左飞，有的从右
+      birds.push({
+        x: dir > 0 ? -40 : W + 40,
+        y: H * (0.10 + Math.random() * 0.22),
+        vx: dir * (26 + Math.random() * 22),
+        sz: 5 + Math.random() * 5,
+        ph: Math.random() * Math.PI * 2,
+        a: 0.35 + Math.random() * 0.35
+      });
+    }
+
+    function resize() {
+      W = home.clientWidth; H = home.clientHeight;
+      cv.width = W * DPR; cv.height = H * DPR;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      makeDust();
+    }
+
+    function drawBird(b, t) {
+      // 两笔弧线，扇翅
+      const flap = Math.sin(t * 0.012 + b.ph) * 0.6;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.strokeStyle = 'rgba(40,34,28,' + b.a.toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1, b.sz * 0.18);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-b.sz, flap * b.sz * 0.5);
+      ctx.quadraticCurveTo(-b.sz * 0.4, -b.sz * 0.45 + flap * b.sz * 0.3, 0, 0);
+      ctx.quadraticCurveTo(b.sz * 0.4, -b.sz * 0.45 + flap * b.sz * 0.3, b.sz, flap * b.sz * 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let last = 0;
+    function loop(t) {
+      if (!running) return;
+      const dt = Math.min((t - last) / 1000, 0.05);
+      if (!last) { last = t; }
+      last = t;
+      birdClock += dt * 1000;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // ---- 阳光：一条缓慢移动的斜向光带 ----
+      sunT += dt * 0.045;
+      const sx = W * (0.18 + 0.10 * Math.sin(sunT));
+      const g = ctx.createLinearGradient(sx - W * 0.5, -H * 0.2, sx + W * 0.7, H * 1.1);
+      g.addColorStop(0, 'rgba(255,214,150,0)');
+      g.addColorStop(0.42, 'rgba(255,214,150,' + (0.055 + 0.02 * Math.sin(sunT * 1.7)).toFixed(3) + ')');
+      g.addColorStop(0.62, 'rgba(255,206,140,0.02)');
+      g.addColorStop(1, 'rgba(255,206,140,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // ---- 尘埃 ----
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of dust) {
+        p.x += p.vx + Math.sin(t * 0.0007 + p.ph) * 0.06;
+        p.y += p.vy;
+        if (p.y < -12) { p.y = H + 12; p.x = Math.random() * W; }
+        if (p.x < -12) p.x = W + 12;
+        if (p.x > W + 12) p.x = -12;
+
+        const tw = 0.6 + 0.4 * Math.sin(t * 0.0022 + p.ph);
+        ctx.fillStyle = 'rgba(255,236,200,' + (p.a * tw).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // ---- 飞鸟 ----
+      if (birdClock > nextBird) {
+        birdClock = 0;
+        nextBird = 9000 + Math.random() * 14000;
+        spawnBird();
+        if (Math.random() < 0.35) setTimeout(spawnBird, 420);   // 偶尔两只
+      }
+      for (let i = birds.length - 1; i >= 0; i--) {
+        const b = birds[i];
+        b.x += b.vx * dt;
+        b.y += Math.sin(t * 0.0012 + b.ph) * 0.06;
+        drawBird(b, t);
+        if (b.x < -80 || b.x > W + 80) birds.splice(i, 1);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      last = 0;
+      requestAnimationFrame(loop);
+    }
+    function stop() { running = false; }
+
+    // 只在首页可见时跑
+    const obs = new MutationObserver(() => {
+      if (home.classList.contains('on')) { resize(); start(); }
+      else stop();
+    });
+    obs.observe(home, { attributes: true, attributeFilter: ['class'] });
+
+    window.addEventListener('resize', () => { if (home.classList.contains('on')) resize(); });
+    resize();
+    if (home.classList.contains('on')) start();
+  })();
+
   // ══════════════════════════════════════════
   //  旅途
   // ══════════════════════════════════════════
@@ -1768,5 +1979,7 @@
   if (document.getElementById(init)) show(init);
 })();
 </script>
+<script src="content.js"></script>
+<script src="apply-content.js"></script>
 </body>
 </html>
