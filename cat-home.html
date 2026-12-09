@@ -1002,6 +1002,40 @@
     font-size:11px; line-height:1.9; color:rgba(255,244,228,.4);
     min-height:1.2em;
   }
+
+  /* ═══════ 房间码 ═══════ */
+  .room-box{
+    margin:16px 0 6px; padding:14px 16px; border-radius:12px;
+    background:rgba(255,210,140,.055);
+    border:1px solid rgba(255,210,140,.18);
+  }
+  .room-label{ font-size:11px; letter-spacing:.14em; color:rgba(255,244,228,.42); margin-bottom:8px; }
+  .room-row{ display:flex; gap:9px; align-items:center; margin-top:8px; }
+  .room-code{
+    flex:1; font:600 17px/1 "SF Mono",Consolas,monospace;
+    letter-spacing:.18em; color:rgba(255,225,175,.95);
+    padding:9px 12px; border-radius:9px;
+    background:rgba(0,0,0,.28);
+    text-align:center;
+  }
+  .mini-btn{
+    flex:0 0 auto; padding:9px 16px; border-radius:9px;
+    font-size:12px; letter-spacing:.1em;
+    color:rgba(255,244,228,.86);
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,228,190,.18);
+    transition:all .2s;
+  }
+  .mini-btn:active{ transform:scale(.96); background:rgba(255,210,140,.16); }
+  .room-input{
+    flex:1; padding:10px 13px; border-radius:9px;
+    font:13px/1 inherit; letter-spacing:.1em;
+    color:rgba(255,244,228,.9);
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,228,190,.14);
+    outline:none;
+  }
+  .room-input:focus{ border-color:rgba(255,210,140,.4); }
 </style>
 </head>
 <body>
@@ -1159,6 +1193,7 @@
   </div>
 </div>
 
+<script src="cloud.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1370,52 +1405,33 @@
   // ══════════════════════════════════════════
   //  存储层：IndexedDB
   // ══════════════════════════════════════════
+  // ══════════════════════════════════════════
+  //  数据层：Supabase 云端（房间码隔离）
+  //  保留 dbXxx 的名字，内部换成云端，别处不用改
+  // ══════════════════════════════════════════
   let DB = null;
 
+  // 房间码：第一次打开自动生成，存在浏览器里
+  function ensureRoom() {
+    let r = CLOUD.getRoom();
+    if (!r) {
+      r = CLOUD.makeRoom();
+      CLOUD.setRoom(r);
+    }
+    return r;
+  }
+
+  // 一进页面就把房间码准备好（不等网络）
+  ensureRoom();
+
   function dbOpen() {
-    return new Promise((res, rej) => {
-      const req = indexedDB.open('cat-home', 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        ['diary', 'future', 'gallery', 'books'].forEach(n => {
-          if (!db.objectStoreNames.contains(n)) {
-            db.createObjectStore(n, { keyPath: 'id', autoIncrement: true });
-          }
-        });
-      };
-      req.onsuccess = e => { DB = e.target.result; res(DB); };
-      req.onerror = e => rej(e);
-    });
+    return CLOUD.ping().then(ok => { DB = ok; return ok; });
   }
-  function store(n, mode) { return DB.transaction(n, mode).objectStore(n); }
-  function dbAdd(n, o) {
-    return new Promise((res, rej) => {
-      const r = store(n, 'readwrite').add(o);
-      r.onsuccess = () => res(r.result);
-      r.onerror = e => rej(e);
-    });
-  }
-  function dbAll(n) {
-    return new Promise((res, rej) => {
-      const r = store(n, 'readonly').getAll();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = e => rej(e);
-    });
-  }
-  function dbDel(n, id) {
-    return new Promise((res, rej) => {
-      const r = store(n, 'readwrite').delete(id);
-      r.onsuccess = () => res();
-      r.onerror = e => rej(e);
-    });
-  }
-  function dbPut(n, o) {
-    return new Promise((res, rej) => {
-      const r = store(n, 'readwrite').put(o);
-      r.onsuccess = () => res(r.result);
-      r.onerror = e => rej(e);
-    });
-  }
+
+  function dbAll(n)              { return CLOUD.list(n); }
+  function dbAdd(n, o)           { return CLOUD.add(n, o); }
+  function dbDel(n, id)          { return CLOUD.del(n, id); }
+  function dbPut(n, o)           { return CLOUD.patch(n, o.id, { done: o.done }); }
 
   function fmtTs(ts) {
     const d = new Date(ts);
@@ -1948,6 +1964,55 @@
     });
   })();
 
+
+  // ══════════════════════════════════════════
+  //  房间码：显示 / 复制 / 切换
+  // ══════════════════════════════════════════
+  (function () {
+    function refresh() {
+      const el = document.getElementById('roomCode');
+      if (el) el.textContent = CLOUD.getRoom() || '----';
+    }
+
+    document.addEventListener('click', async (e) => {
+      const codeEl = document.getElementById('roomCode');
+      const noteEl = document.getElementById('roomNote');
+      const say = t => { if (noteEl) noteEl.textContent = t; };
+
+      if (e.target.closest('#copyRoom')) {
+        e.preventDefault();
+        const code = CLOUD.getRoom();
+        try {
+          await navigator.clipboard.writeText(code);
+          say('复制好了：' + code);
+        } catch (err) {
+          say('复制失败，手动记一下：' + code);
+        }
+        return;
+      }
+
+      if (e.target.closest('#joinBtn')) {
+        e.preventDefault();
+        const inp = document.getElementById('joinRoom');
+        const code = (inp && inp.value || '').trim().toLowerCase();
+        if (!code) { say('先输一个房间码。'); return; }
+        if (!/^[a-z0-9]{4,24}$/.test(code)) { say('房间码只能是字母和数字。'); return; }
+        CLOUD.setRoom(code);
+        say('已切到 ' + code + '，正在重新加载……');
+        setTimeout(() => location.reload(), 800);
+      }
+    });
+
+    // 自定义页面展开时刷新一次
+    const obs = new MutationObserver(() => {
+      const sec = document.getElementById('custom');
+      if (sec && sec.classList.contains('on')) setTimeout(refresh, 100);
+    });
+    const sec = document.getElementById('custom');
+    if (sec) obs.observe(sec, { attributes: true, attributeFilter: ['class'] });
+    refresh();
+  })();
+
   // ══════════════════════════════════════════
   //  旅途
   // ══════════════════════════════════════════
@@ -2188,18 +2253,22 @@
   // ══════════════════════════════════════════
   //  启动
   // ══════════════════════════════════════════
-  dbOpen().then(() => {
-    renderDiary();
-    renderFuture();
-    renderGallery();
-    renderWarehouse();
-  }).catch(err => {
-    console.error('IndexedDB 打不开', err);
-  });
-
-  // 初始 hash
+  // 先切到正确的页面（不依赖网络）
   const init = (location.hash || '#home').slice(1);
   if (document.getElementById(init)) show(init);
+
+  // 再连云端，失败也不影响界面
+  dbOpen().then(() => {
+    try { console.log('[cloud] room =', CLOUD.getRoom()); } catch (e) {}
+    return Promise.all([
+      renderDiary().catch(e => console.warn('diary', e)),
+      renderFuture().catch(e => console.warn('future', e)),
+      renderGallery().catch(e => console.warn('gallery', e)),
+      renderWarehouse().catch(e => console.warn('books', e))
+    ]);
+  }).catch(err => {
+    console.error('云端连不上', err);
+  });
 })();
 </script>
 <script src="content.js"></script>

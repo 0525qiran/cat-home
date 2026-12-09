@@ -97,6 +97,26 @@ window.CONTENT = {
     title: '自 定 义',
     folds: [
       {
+        icon: '☁',
+        title: '云端同步',
+        html: `
+          <p>你的数据会同步到云端。换手机、换浏览器，只要输同一个<b>房间码</b>，就能看到同样的东西。</p>
+          <div class="room-box">
+            <div class="room-label">这是你现在的房间码</div>
+            <div class="room-row">
+              <div class="room-code" id="roomCode">----</div>
+              <button class="mini-btn" id="copyRoom">复制</button>
+            </div>
+          </div>
+          <p style="margin-top:18px">在另一台设备上，输这个码：</p>
+          <div class="room-row">
+            <input class="room-input" id="joinRoom" placeholder="输入房间码" maxlength="24">
+            <button class="mini-btn" id="joinBtn">同步</button>
+          </div>
+          <p class="io-note" id="roomNote"></p>
+        `
+      },
+      {
         icon: '💾',
         title: '打包带走 / 放回来',
         html: `
