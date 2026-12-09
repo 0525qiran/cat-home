@@ -1036,6 +1036,17 @@
     outline:none;
   }
   .room-input:focus{ border-color:rgba(255,210,140,.4); }
+
+  /* ═══════ AI 提示词 ═══════ */
+  .ai-input{
+    width:100%; margin-top:10px; padding:12px 14px; border-radius:10px;
+    font:13px/1.8 inherit; color:rgba(255,244,228,.9);
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,228,190,.14);
+    outline:none; resize:vertical;
+  }
+  .ai-input:focus{ border-color:rgba(255,210,140,.4); }
+  .ai-input::placeholder{ color:rgba(255,244,228,.26); }
 </style>
 </head>
 <body>
@@ -1965,6 +1976,84 @@
     });
   })();
 
+
+
+  // ══════════════════════════════════════════
+  //  AI 提示词生成器
+  // ══════════════════════════════════════════
+  (function () {
+    const TEMPLATE = `我在改一个叫「猫窝」的个人网页，请帮我。
+
+【项目信息】
+- 线上地址：https://0525qiran.github.io/cat-home/
+- 技术栈：纯 HTML + CSS + 原生 JavaScript
+  · 没有框架（不用 React/Vue）
+  · 没有构建步骤（不用 npm/webpack）
+  · 改完直接刷新就生效
+- 文件结构：
+  · index.html          主页面（部署用）
+  · cat-home.html       主页面（开发用，部署时复制成 index.html）
+  · content.js          ★ 所有文字都在这
+  · cloud.js            Supabase 云端连接 + 房间码
+  · apply-content.js    把 content.js 的文字填进页面
+  · journey-v2.html     旅途页面（iframe 嵌入）
+  · assets/             所有图片
+- 数据：Supabase（Postgres + REST API），房间码 cathome-qiran-2026
+- 部署：推到 GitHub，Pages 自动构建
+
+【六个页面】
+仓库(warehouse) / 展厅(gallery) / 旅途(journey) / 未来(future) / 日记(diary) / 自定义(custom)
+切换方式：hash 路由（#diary 这种）
+
+【我的需求】
+{NEED}
+
+【硬性要求】
+1. 不要引入任何框架或构建工具
+2. 如果要加文字，告诉我要改 content.js 的哪一块
+3. 保持黑底 + 暖金色的调子
+4. 不要加广告、弹窗、登录墙
+5. 给出具体改动：哪个文件、哪一段、改成什么
+6. 如果涉及数据，告诉我需要新建什么表（Supabase SQL）
+
+【已知的坑】
+- cloud.js 必须在主 <script> 之前加载
+- 动态生成的按钮用事件委托（document.addEventListener）
+- Supabase 字段名是 created_at（下划线），前端是 createdAt（驼峰），cloud.js 里做了映射
+- 表要 GRANT 给 anon 角色才能访问`;
+
+    document.addEventListener('click', async (e) => {
+      const note = document.getElementById('aiNote');
+      const say = t => { if (note) note.textContent = t; };
+
+      if (e.target.closest('#aiPromptBtn')) {
+        e.preventDefault();
+        const inp = document.getElementById('aiWant');
+        const out = document.getElementById('aiOut');
+        const copyBtn = document.getElementById('aiCopyBtn');
+        const need = (inp && inp.value || '').trim();
+        if (!need) { say('先在上面写一句你想加什么。'); return; }
+        const text = TEMPLATE.replace('{NEED}', need);
+        if (out) { out.value = text; out.style.display = 'block'; }
+        if (copyBtn) copyBtn.style.display = '';
+        say('生成好了，点「复制」，粘给你用的 AI。');
+        return;
+      }
+
+      if (e.target.closest('#aiCopyBtn')) {
+        e.preventDefault();
+        const out = document.getElementById('aiOut');
+        if (!out || !out.value) { say('还没有内容。'); return; }
+        try {
+          await navigator.clipboard.writeText(out.value);
+          say('复制好了，去粘给 AI 吧。');
+        } catch (err) {
+          out.select();
+          say('浏览器不让自动复制，已经帮你选中了，按 Ctrl+C。');
+        }
+      }
+    });
+  })();
 
   // ══════════════════════════════════════════
   //  房间码：显示 / 复制 / 切换

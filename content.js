@@ -97,6 +97,20 @@ window.CONTENT = {
     title: '自 定 义',
     folds: [
       {
+        icon: '✨',
+        title: '让 AI 帮你改',
+        html: `
+          <p>想加个新功能？用大白话描述，这里会生成一段<b>可以直接粘给 AI</b> 的提示词。</p>
+          <textarea class="ai-input" id="aiWant" rows="4" placeholder="比如：我想加一个相册页面，能按日期分组，点开能看大图"></textarea>
+          <div class="room-row">
+            <button class="mini-btn" id="aiPromptBtn">生成提示词</button>
+            <button class="mini-btn" id="aiCopyBtn" style="display:none">复制</button>
+          </div>
+          <textarea class="ai-input" id="aiOut" rows="10" placeholder="生成的提示词会出现在这里" readonly style="display:none;margin-top:12px;font-size:11px;line-height:1.8"></textarea>
+          <p class="io-note" id="aiNote"></p>
+        `
+      },
+      {
         icon: '☁',
         title: '云端同步',
         html: `
