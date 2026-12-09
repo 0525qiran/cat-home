@@ -967,13 +967,30 @@
   }
   /* veil 要盖在动效上面 */
   #home .veil{ z-index:2; }
+
+  /* ═══════ 时间段图层 ═══════ */
+  #home .bg{ background:#0a0908; overflow:hidden; }
+  #home .bg .bg-layer{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:86% 72%;
+    display:block;
+    transition:opacity 1.6s ease;
+    will-change:opacity;
+  }
+  #home .bg #bgA{ opacity:1; z-index:1; }
+  #home .bg #bgB{ opacity:0; z-index:2; }
+  @media (min-width:768px){
+    #home .bg .bg-layer{ object-position:center center; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ══════════ 0. 首页 ══════════ -->
 <section class="screen on" id="home">
-  <div class="bg"><img id="bgImg" src="assets/home-bg.jpg" alt=""></div>
+  <div class="bg"><img id="bgA" class="bg-layer" src="assets/scene-dusk.jpg" alt=""><img id="bgB" class="bg-layer" src="assets/scene-dusk.jpg" alt=""></div>
   <canvas id="fx"></canvas>
   <div class="veil"></div>
   <div id="cat-zone"></div>
@@ -1575,6 +1592,66 @@
     v.addEventListener('stalled', () => { /* 静默 */ });
   })();
 
+
+
+  // ══════════════════════════════════════════
+  //  首页：按真实时间切换场景图
+  // ══════════════════════════════════════════
+  (function () {
+    const A = document.getElementById('bgA');
+    const B = document.getElementById('bgB');
+    if (!A || !B) return;
+
+    const SCENES = [
+      { h0: 5,  h1: 10, img: 'assets/scene-morning.jpg'   },  // 清晨
+      { h0: 10, h1: 16, img: 'assets/scene-afternoon.jpg' },  // 下午
+      { h0: 16, h1: 19, img: 'assets/scene-dusk.jpg'      },  // 黄昏
+      { h0: 19, h1: 5,  img: 'assets/scene-night.jpg'     }   // 夜晚
+    ];
+
+    function pick(h) {
+      for (const s of SCENES) {
+        if (s.h0 < s.h1) { if (h >= s.h0 && h < s.h1) return s; }
+        else             { if (h >= s.h0 || h < s.h1) return s; }
+      }
+      return SCENES[3];
+    }
+
+    let curImg = null;
+    let usingB = false;      // 当前显示在 A 还是 B
+
+    function apply(img, animate) {
+      if (img === curImg) return;
+      curImg = img;
+      if (!animate) {
+        A.src = img; A.style.opacity = '1';
+        B.style.opacity = '0';
+        usingB = false;
+        return;
+      }
+      // 交叉淡入：把新图放到 B，淡入，然后换回 A
+      const target = usingB ? A : B;     // 要显示的那层
+      const other  = usingB ? B : A;     // 当前显示的
+      target.src = img;
+      target.style.opacity = '1';
+      other.style.opacity = '0';
+      usingB = !usingB;
+    }
+
+    // 首次：直接显示当前时段
+    const now = new Date();
+    apply(pick(now.getHours()).img, false);
+
+    // 每分钟检查一次
+    setInterval(() => {
+      const h = new Date().getHours();
+      apply(pick(h).img, true);
+    }, 60000);
+
+    // 调试：?hour=20 强制某个时段
+    const m = location.search.match(/[?&]hour=(\d{1,2})/);
+    if (m) apply(pick(parseInt(m[1], 10) % 24).img, true);
+  })();
 
   // ══════════════════════════════════════════
   //  首页代码动效：尘埃 / 阳光 / 飞鸟 / 呼吸
