@@ -1131,6 +1131,71 @@
     .d-card::before{ left:66px; }
     .d-date{ left:14px; }
   }
+
+  /* ══════════ 玻璃态皮肤（2026-12-16 追加）══════════ */
+  .page{ background:transparent !important; isolation:isolate; }
+  .page::before{
+    content:''; position:fixed; inset:-40px; z-index:-2;
+    background:url('assets/scene-dusk.jpg') center/cover no-repeat;
+    filter:blur(28px) brightness(.48) saturate(1.08);
+    transform:scale(1.08);
+  }
+  .page::after{
+    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 12%, rgba(255,196,132,.12), rgba(10,9,8,0) 60%),
+      linear-gradient(180deg, rgba(10,9,8,.30), rgba(10,9,8,.56));
+  }
+  .page-head{
+    background:linear-gradient(180deg, rgba(16,13,10,.80), rgba(16,13,10,.30) 72%, rgba(16,13,10,0)) !important;
+    backdrop-filter:blur(18px) saturate(1.3);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    border-bottom:1px solid rgba(255,235,205,.06);
+  }
+  .back{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,240,215,.18);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .add-btn{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,240,215,.18);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .card, .shop, .fold, .ex-item, .d-card, .gallery-item{
+    background:linear-gradient(145deg, rgba(255,244,225,.085), rgba(255,244,225,.028)) !important;
+    border:1px solid rgba(255,240,215,.14) !important;
+    box-shadow:
+      0 14px 34px rgba(0,0,0,.32),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -18px 30px rgba(0,0,0,.14);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+  }
+  .tab{
+    background:rgba(255,255,255,.045);
+    border-color:rgba(255,240,215,.12);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .tab.on{
+    background:rgba(255,220,160,.15);
+    border-color:rgba(255,210,140,.48);
+    box-shadow:0 0 18px rgba(255,200,120,.14), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .io-btn,.mini-btn,.room-input,.room-code{
+    background:rgba(255,255,255,.055);
+    border-color:rgba(255,240,215,.16);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .sheet .box{
+    background:rgba(22,18,14,.74);
+    border:1px solid rgba(255,240,215,.14);
+    backdrop-filter:blur(28px) saturate(1.3);
+    -webkit-backdrop-filter:blur(28px) saturate(1.3);
+    box-shadow:0 -20px 60px rgba(0,0,0,.5);
+  }
 </style>
 </head>
 <body>
