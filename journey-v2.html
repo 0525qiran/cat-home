@@ -54,7 +54,28 @@
     color:rgba(215,225,250,.62) }
   .card .thumb{ margin-top:13px; border-radius:9px; overflow:hidden;
     border:1px solid rgba(200,215,255,.12) }
-  .card .thumb img{ width:100%; display:block; }
+  .card .thumb img{ width:100%; display:block; pointer-events:auto; cursor:zoom-in; }
+
+  /* 手机：照片不会被卡片/屏幕裁掉；卡片过高时可在卡片内滚动 */
+  @media (max-width:767px){
+    .card{
+      top:50% !important;
+      max-height:calc(100vh - 140px);
+      max-height:calc(100dvh - 140px);
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .card::-webkit-scrollbar{ display:none }
+    .card .thumb img{
+      max-height:30vh;
+      max-height:30dvh;
+      width:100%;
+      height:auto;
+      object-fit:contain;
+      background:rgba(4,7,14,.35);
+    }
+  }
 
   /* 猫 */
   #cat{
@@ -107,6 +128,28 @@
     backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   }
   #journey-edit:active{ background:rgba(140,170,255,.18) }
+
+  /* 点击照片放大 */
+  #lightbox{
+    position:fixed; inset:0; z-index:200;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(2,4,10,.94);
+    opacity:0; pointer-events:none; transition:opacity .22s ease;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  #lightbox.on{ opacity:1; pointer-events:auto }
+  #lightbox img{
+    max-width:94vw; max-height:86vh; max-height:86dvh;
+    width:auto; height:auto; object-fit:contain;
+    border-radius:8px; box-shadow:0 18px 60px rgba(0,0,0,.7);
+  }
+  #lightbox .close{
+    position:absolute; right:16px; top:calc(env(safe-area-inset-top,0px) + 16px);
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid rgba(210,225,255,.24);
+    background:rgba(10,14,24,.6); color:rgba(235,242,255,.82);
+    font-size:22px; line-height:1; cursor:pointer;
+  }
 </style>
 </head>
 <body>
@@ -120,6 +163,7 @@
   <div id="replay">再 走 一 次</div>
   <a id="journey-edit" href="journey-editor.html">编 辑</a>
 </div>
+<div id="lightbox" aria-hidden="true"><img id="lightboxImg" alt=""><button class="close" id="lightboxClose" type="button" aria-label="关闭">×</button></div>
 
 <script src="content.js"></script>
 <script src="journey-data.js"></script>
@@ -157,6 +201,26 @@
   const catEl = document.getElementById('cat');
   const endEl = document.getElementById('end');
   const replayEl = document.getElementById('replay');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  function openLightbox(src) {
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxEl.classList.add('on');
+    lightboxEl.setAttribute('aria-hidden', 'false');
+  }
+  function closeLightbox() {
+    lightboxEl.classList.remove('on');
+    lightboxEl.setAttribute('aria-hidden', 'true');
+    lightboxImg.removeAttribute('src');
+  }
+  lightboxEl.addEventListener('click', function (e) {
+    if (e.target === lightboxEl || e.target === lightboxImg || e.target.id === 'lightboxClose') {
+      e.stopPropagation();
+      closeLightbox();
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
 
   let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -330,6 +394,19 @@
       el.querySelector('.k').textContent = s.k || '';
       el.querySelector('h2').textContent = s.title || '';
       el.querySelector('p').textContent = s.text || '';
+      const thumbImg = el.querySelector('.thumb img');
+      if (thumbImg) {
+        thumbImg.addEventListener('click', function (e) {
+          e.stopPropagation();
+          e.preventDefault();
+          openLightbox(s.img);
+        });
+        thumbImg.addEventListener('touchend', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openLightbox(s.img);
+        }, { passive: false });
+      }
       if (!s.text) el.querySelector('p').style.display = 'none';
       cardsEl.appendChild(el);
       // 卡片尽量对准节点，同时保证不越出屏幕（节点多的时候也不裁字）
