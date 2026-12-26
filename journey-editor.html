@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>旅途编辑器 · 猫窝</title>
+<link rel="icon" href="assets/cat-sit.png">
+<link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
+<style>
+  :root{--zh:"LXGW WenKai","Songti SC",serif;--serif:"Cormorant Garamond",serif;--paper:#edf2ff;--muted:#a9b8d6;--gold:#d8b98b;--ink:#05060f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:#05060f;color:var(--paper);font-family:var(--zh);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{background:radial-gradient(ellipse at 50% 0%,#131d39 0%,#05060f 68%) fixed}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--zh);cursor:pointer}
+  #top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 20px) 22px 10px;max-width:1180px;margin:0 auto}
+  #top h1{font-size:19px;font-weight:400;letter-spacing:.2em;margin:0}
+  #top .acts{display:flex;gap:8px;align-items:center}
+  .btn{border:1px solid rgba(200,215,255,.24);border-radius:999px;background:rgba(20,28,48,.55);color:rgba(235,241,255,.86);padding:9px 14px;font-size:12px;letter-spacing:.08em;backdrop-filter:blur(10px)}
+  .btn.primary{background:rgba(110,140,230,.24);border-color:rgba(170,195,255,.45);color:#fff}
+  .btn.gold{background:rgba(130,96,52,.32);border-color:rgba(255,220,165,.35);color:#ffe9c4}
+  .btn:active{transform:scale(.97)}
+  #layout{display:grid;grid-template-columns:290px 1fr;gap:16px;max-width:1180px;margin:0 auto;padding:8px 22px 40px}
+  .panel{background:linear-gradient(160deg,rgba(17,24,42,.82),rgba(8,11,20,.7));border:1px solid rgba(180,200,255,.16);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  #side{padding:14px;align-self:start}
+  #side h2{font-size:12px;font-weight:400;letter-spacing:.2em;color:var(--muted);margin:0 0 10px}
+  #stageList{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}
+  .stage-item{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:rgba(230,238,255,.72);padding:9px 10px;border-radius:10px;font-size:12px}
+  .stage-item .num{font-family:var(--serif);color:rgba(180,200,255,.45);font-size:14px}
+  .stage-item.on{background:rgba(130,160,255,.14);border-color:rgba(170,195,255,.28);color:#fff}
+  .stage-item.auto .title::after{content:' · 来自标记';color:rgba(255,220,165,.55);font-size:10px}
+  #side .row{display:flex;gap:6px;margin-top:10px}
+  #side .row .btn{flex:1;padding:7px 4px;border-radius:10px;font-size:11px}
+  #form{padding:18px 20px 20px;min-height:520px}
+  #form h2{font-size:12px;font-weight:400;letter-spacing:.2em;color:var(--muted);margin:0 0 12px}
+  label{display:block;font-size:11px;letter-spacing:.12em;color:var(--muted);margin:12px 0 5px}
+  input[type=text],textarea{width:100%;background:rgba(4,7,14,.72);color:var(--paper);border:1px solid rgba(180,200,255,.18);border-radius:10px;padding:10px 12px;font:13px/1.7 var(--zh);outline:none}
+  input:focus,textarea:focus{border-color:rgba(170,195,255,.5)}
+  textarea{min-height:120px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #previewWrap{display:flex;gap:12px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
+  #preview{width:180px;height:130px;object-fit:cover;border-radius:10px;border:1px solid rgba(180,200,255,.18);background:rgba(4,7,14,.5);display:none}
+  #imgPath{font-size:11px;color:var(--muted);word-break:break-all;flex:1;min-width:160px}
+  #marksBox{margin-top:16px;padding-top:14px;border-top:1px solid rgba(180,200,255,.12)}
+  #marksBox h2{margin-bottom:8px}
+  #marksList{font-size:12px;line-height:1.9;color:rgba(230,238,255,.7)}
+  #status{font-size:12px;color:rgba(200,215,255,.55);min-height:1.5em;margin-top:8px}
+  .hint{font-size:11px;line-height:1.8;color:rgba(190,205,235,.5);margin-top:8px}
+  @media (max-width:767px){
+    #top{padding:16px 14px 8px;flex-wrap:wrap}
+    #top h1{font-size:16px}
+    #layout{grid-template-columns:1fr;padding:8px 14px 30px}
+    #stageList{max-height:24vh}
+    #form{min-height:0}
+    .row2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>旅 途 编 辑</h1>
+  <div class="acts">
+    <a class="btn" href="journey-v2.html">返回旅途</a>
+    <button class="btn primary" id="saveBtn" type="button">保存</button>
+  </div>
+</div>
+
+<div id="layout">
+  <div class="panel" id="side">
+    <h2>阶段列表</h2>
+    <div id="stageList"></div>
+    <div class="row">
+      <button class="btn" id="addBtn" type="button">＋ 新增</button>
+      <button class="btn" id="delBtn" type="button">删除</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="upBtn" type="button">上移</button>
+      <button class="btn" id="downBtn" type="button">下移</button>
+    </div>
+    <div class="hint">照片会自动压成 WebP 保存在云端；标记过的日记/展厅在下方确认后，会按时间追加到旅途末尾。</div>
+  </div>
+
+  <div class="panel" id="form">
+    <h2>当前阶段</h2>
+    <label for="kInput">小标签</label>
+    <input id="kInput" type="text" placeholder="第一章 / 日记 / 展厅">
+    <label for="titleInput">标题</label>
+    <input id="titleInput" type="text" placeholder="这一站的标题">
+    <label for="textInput">正文</label>
+    <textarea id="textInput" placeholder="想说的话……"></textarea>
+    <label for="fileInput">配图</label>
+    <input id="fileInput" type="file" accept="image/*">
+    <div id="previewWrap">
+      <img id="preview" alt="">
+      <div id="imgPath">当前没有配图</div>
+    </div>
+    <button class="btn" id="clearImg" type="button" style="margin-top:8px">清除配图</button>
+
+    <div id="marksBox">
+      <h2>待确认标记</h2>
+      <div id="marksList">还没有标记。</div>
+      <button class="btn gold" id="confirmMarks" type="button" style="margin-top:10px">确认存入旅途</button>
+      <div class="hint">确认后：已经由标记生成的阶段会重新计算；日记和展厅里被标记的内容会按创建时间从早到晚追加到当前旅途末尾，不会重复。</div>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+
+<script src="cloud.js"></script>
+<script src="journey-data.js"></script>
+<script src="journey-store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var stops = [];
+  var marks = [];
+  var index = 0;
+  var newImage = null;
+
+  function status(text) { $('status').textContent = text || ''; }
+  function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
+
+  function renderList() {
+    $('stageList').innerHTML = '';
+    stops.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'stage-item' + (i === index ? ' on' : '') + (s.auto ? ' auto' : '');
+      b.innerHTML = '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><span class="title"></span>';
+      b.querySelector('.title').textContent = s.title || '未命名';
+      b.addEventListener('click', function () { commit(); index = i; renderList(); loadForm(); });
+      $('stageList').appendChild(b);
+    });
+  }
+
+  function loadForm() {
+    var s = stops[index] || {};
+    $('kInput').value = s.k || '';
+    $('titleInput').value = s.title || '';
+    $('textInput').value = s.text || '';
+    newImage = null;
+    showPreview(s.img || '');
+  }
+
+  function showPreview(src) {
+    var img = $('preview');
+    if (src) {
+      img.src = src;
+      img.style.display = 'block';
+      $('imgPath').textContent = src.indexOf('data:') === 0 ? '已选新图片（保存后写入云端）' : src;
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      $('imgPath').textContent = '当前没有配图';
+    }
+  }
+
+  function commit() {
+    var s = stops[index];
+    if (!s) return;
+    s.k = $('kInput').value.trim();
+    s.title = $('titleInput').value.trim();
+    s.text = $('textInput').value.trim();
+    if (newImage) { s.img = newImage; newImage = null; }
+  }
+
+  function renderMarks() {
+    var box = $('marksList');
+    if (!marks.length) { box.textContent = '还没有标记。'; return; }
+    box.innerHTML = '';
+    marks.forEach(function (m) {
+      var d = document.createElement('div');
+      d.textContent = (m.source === 'diary' ? '日记' : '展厅') + ' #' + m.id;
+      box.appendChild(d);
+    });
+  }
+
+  function loadInto(data) {
+    stops = (data && Array.isArray(data.stops) && data.stops.length) ? clone(data.stops) : clone(JOURNEY_STORE.fallback().stops);
+    marks = (data && Array.isArray(data.marks)) ? clone(data.marks) : [];
+    index = 0;
+    renderList();
+    loadForm();
+    renderMarks();
+  }
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight;
+        if (w > 1200) { h = Math.round(h * 1200 / w); w = 1200; }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (blob) {
+          if (!blob) { reject(new Error('图片压缩失败')); return; }
+          var fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        }, 'image/webp', 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      im.src = url;
+    });
+  }
+
+  function gallerySrc(row) {
+    if (!row) return '';
+    if (row.data) return 'data:' + (row.type || 'image/jpeg') + ';base64,' + row.data;
+    if (typeof row.blob === 'string') {
+      return row.blob.indexOf('data:') === 0 ? row.blob : 'data:image/jpeg;base64,' + row.blob;
+    }
+    if (row.blob && row.blob.data) {
+      return 'data:' + (row.blob.type || row.type || 'image/jpeg') + ';base64,' + row.blob.data;
+    }
+    return row.img || '';
+  }
+
+  $('addBtn').addEventListener('click', function () {
+    commit();
+    stops.push({ k: '新的旅途', title: '新的旅程', text: '', img: '' });
+    index = stops.length - 1;
+    renderList();
+    loadForm();
+  });
+  $('delBtn').addEventListener('click', function () {
+    if (!stops.length) return;
+    if (!confirm('确定删除这个阶段吗？')) return;
+    stops.splice(index, 1);
+    index = Math.max(0, Math.min(index, stops.length - 1));
+    renderList();
+    loadForm();
+  });
+  $('upBtn').addEventListener('click', function () {
+    commit();
+    if (index <= 0) return;
+    var t = stops[index - 1]; stops[index - 1] = stops[index]; stops[index] = t; index--;
+    renderList(); loadForm();
+  });
+  $('downBtn').addEventListener('click', function () {
+    commit();
+    if (index >= stops.length - 1) return;
+    var t = stops[index + 1]; stops[index + 1] = stops[index]; stops[index] = t; index++;
+    renderList(); loadForm();
+  });
+
+  $('fileInput').addEventListener('change', async function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    try {
+      newImage = await compress(f);
+      showPreview(newImage);
+    } catch (e) { status(e.message || '图片处理失败'); }
+  });
+  $('clearImg').addEventListener('click', function () {
+    if (stops[index]) stops[index].img = '';
+    newImage = null;
+    showPreview('');
+  });
+
+  $('saveBtn').addEventListener('click', async function () {
+    commit();
+    $('saveBtn').disabled = true;
+    status('正在保存……');
+    try {
+      await JOURNEY_STORE.save({ stops: stops, marks: marks });
+      status('已保存到云端，返回旅途即可看到。');
+    } catch (e) { status('保存失败：' + (e.message || e)); }
+    $('saveBtn').disabled = false;
+  });
+
+  $('confirmMarks').addEventListener('click', async function () {
+    if (!marks.length) { status('还没有标记，先去日记或展厅点一下“记入旅途”。'); return; }
+    $('confirmMarks').disabled = true;
+    status('正在读取标记内容……');
+    try {
+      var diary = await CLOUD.list('diary');
+      var gallery = await CLOUD.list('gallery');
+      var byDiary = {}; var byGallery = {};
+      (diary || []).forEach(function (r) { byDiary[String(r.id)] = r; });
+      (gallery || []).forEach(function (r) { byGallery[String(r.id)] = r; });
+      var added = [];
+      marks.forEach(function (m) {
+        if (m.source === 'diary') {
+          var r = byDiary[String(m.id)];
+          if (r && r.text) added.push({ k: '日 记', title: '日记 · ' + new Date(r.createdAt || 0).toLocaleDateString('zh-CN'), text: r.text, img: '', source: 'diary:' + r.id, createdAt: r.createdAt || 0, auto: true });
+        } else if (m.source === 'gallery') {
+          var g = byGallery[String(m.id)];
+          if (g) added.push({ k: '展 厅', title: g.cap || '展厅', text: g.cap || '', img: gallerySrc(g), source: 'gallery:' + g.id, createdAt: g.createdAt || 0, auto: true });
+        }
+      });
+      added.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      commit();
+      stops = stops.filter(function (s) { return !s.auto; }).concat(added);
+      marks = [];
+      await JOURNEY_STORE.save({ stops: stops, marks: marks });
+      index = 0;
+      renderList(); loadForm(); renderMarks();
+      status('已按时间存入 ' + added.length + ' 条标记内容。');
+    } catch (e) { status('确认失败：' + (e.message || e)); }
+    $('confirmMarks').disabled = false;
+  });
+
+  (async function init() {
+    status('正在读取旅途……');
+    try {
+      var data = await JOURNEY_STORE.load();
+      loadInto(data);
+      status(data ? '已读取云端旅途。' : '云端还没有旅途记录，先显示本地数据；保存后会建云端。');
+    } catch (e) {
+      loadInto(null);
+      status('读取云端失败，先显示本地数据。');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

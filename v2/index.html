@@ -1462,6 +1462,22 @@
     .hw{background:rgba(25,19,14,.86)}
     .hw-mini{background:rgba(25,19,14,.8)}
   }
+
+  /* 日记 / 展厅：记入旅途 */
+  .ex-item{position:relative}
+  .jmark{
+    position:absolute;right:38px;top:9px;z-index:2;
+    padding:4px 8px;border-radius:999px;
+    border:1px solid rgba(255,218,165,.22);
+    background:rgba(16,12,9,.55);
+    color:rgba(255,235,200,.62);
+    font-family:var(--zh);font-size:10px;letter-spacing:.06em;
+    cursor:pointer;-webkit-appearance:none;appearance:none;
+    transition:all .2s ease;
+  }
+  .jmark.on{background:rgba(216,185,139,.18);border-color:rgba(255,222,175,.5);color:#ffe9c4}
+  .ex-item .jmark{right:10px;top:10px}
+  .d-card.auto-removed{display:none}
 </style>
 </head>
 <body>
@@ -1692,6 +1708,8 @@
 </div>
 
 <script src="cloud.js"></script>
+<script src="journey-data.js"></script>
+<script src="journey-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1983,6 +2001,7 @@
   async function renderDiary() {
     let items = [];
     try { items = (await dbAll('diary')).sort((a, b) => b.createdAt - a.createdAt); } catch (e) { items = []; }
+    if (window.JOURNEY_STORE) { try { await JOURNEY_STORE.load(); } catch (e) {} }
     diaryList.innerHTML = '';
     if (!items.length) {
       diaryList.innerHTML = '<div class="empty"><div class="big">📖</div>今天还没写</div>';
@@ -2008,6 +2027,24 @@
       el.querySelector('.d-text').textContent = it.text;
       el.querySelector('.d-meta').textContent =
         p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' · ' + d.getFullYear();
+      var mark = document.createElement('button');
+      mark.type = 'button';
+      mark.className = 'jmark';
+      function refreshMarkDiary() {
+        var on = window.JOURNEY_STORE && JOURNEY_STORE.marked('diary', it.id);
+        mark.textContent = on ? '已标记' : '＋ 旅途';
+        mark.classList.toggle('on', !!on);
+      }
+      refreshMarkDiary();
+      mark.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (!window.JOURNEY_STORE) { mark.textContent = '未连接'; return; }
+        try {
+          await JOURNEY_STORE.toggleMark('diary', it.id);
+          refreshMarkDiary();
+        } catch (err) { mark.textContent = '标记失败'; }
+      });
+      el.appendChild(mark);
       el.querySelector('.d-del').addEventListener('click', async e => {
         e.stopPropagation();
         try { await dbDel('diary', it.id); } catch (err) {}
@@ -2095,6 +2132,7 @@
   async function renderGallery() {
     let items = [];
     try { items = (await dbAll('gallery')).sort((a, b) => b.createdAt - a.createdAt); } catch (e) { items = []; }
+    if (window.JOURNEY_STORE) { try { await JOURNEY_STORE.load(); } catch (e) {} }
     galleryList.innerHTML = '';
     if (!items.length) {
       galleryList.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🖼</div>这里会挂你的作品</div>';
@@ -2133,6 +2171,24 @@
         });
       });
 
+      var mark = document.createElement('button');
+      mark.type = 'button';
+      mark.className = 'jmark';
+      function refreshMarkGallery() {
+        var on = window.JOURNEY_STORE && JOURNEY_STORE.marked('gallery', it.id);
+        mark.textContent = on ? '已标记' : '＋ 旅途';
+        mark.classList.toggle('on', !!on);
+      }
+      refreshMarkGallery();
+      mark.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (!window.JOURNEY_STORE) { mark.textContent = '未连接'; return; }
+        try {
+          await JOURNEY_STORE.toggleMark('gallery', it.id);
+          refreshMarkGallery();
+        } catch (err) { mark.textContent = '标记失败'; }
+      });
+      el.appendChild(mark);
       galleryList.appendChild(el);
     });
   }

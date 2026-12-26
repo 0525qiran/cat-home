@@ -98,6 +98,15 @@
     opacity:0; pointer-events:none; transition:opacity .8s;
   }
   #replay.on{ opacity:1; pointer-events:auto }
+  #journey-edit{
+    position:fixed; right:18px; top:calc(env(safe-area-inset-top,0px) + 18px); z-index:80;
+    padding:8px 13px; border-radius:999px;
+    border:1px solid rgba(200,215,255,.22);
+    background:rgba(10,14,24,.55); color:rgba(225,236,255,.78);
+    font-size:11px; letter-spacing:.16em; text-decoration:none;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  #journey-edit:active{ background:rgba(140,170,255,.18) }
 </style>
 </head>
 <body>
@@ -109,10 +118,13 @@
   <div id="cat"></div>
   <div id="end"><div class="big" id="endBig">旅 途 未 尽</div><div class="small" id="endSmall">路还长，慢慢走</div></div>
   <div id="replay">再 走 一 次</div>
+  <a id="journey-edit" href="journey-editor.html">编 辑</a>
 </div>
 
 <script src="content.js"></script>
 <script src="journey-data.js"></script>
+<script src="cloud.js"></script>
+<script src="journey-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -128,13 +140,12 @@
     { at: 1.00, k: '未 来', title: '还没走到', text: '', img: '' }
   ]);
 
-  // 节点多起来以后（比如 10 个），自动均匀排在长路上；
-  // 4 个以内保留 content.js 里原来的 at 位置。
-  if (EXT || STOPS.length > 4) {
+  function setAutoPositions() {
     STOPS.forEach((s, i) => {
       s.at = STOPS.length === 1 ? 1 : 0.06 + i * 0.94 / (STOPS.length - 1);
     });
   }
+  if (EXT || STOPS.length > 4) setAutoPositions();
 
   const stage = document.getElementById('stage');
   const veilEl = document.getElementById('veil');
@@ -475,6 +486,24 @@
   window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(loop);
+
+  // 云端旅途：编辑页保存后会写进 journey-store，优先于静态的 journey-data.js
+  if (window.JOURNEY_STORE) {
+    JOURNEY_STORE.load().then(function (d) {
+      if (!d || !Array.isArray(d.stops) || !d.stops.length) return;
+      STOPS.length = 0;
+      d.stops.forEach(function (s) { STOPS.push(Object.assign({}, s)); });
+      setAutoPositions();
+      buildCards();
+      progress = 0;
+      target = 0;
+      stopIdx = 0;
+      arrived = true;
+      finished = false;
+      endEl.classList.remove('on');
+      replayEl.classList.remove('on');
+    }).catch(function (e) { console.warn('journey cloud', e); });
+  }
 })();
 </script>
 </body>
