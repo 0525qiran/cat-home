@@ -1506,6 +1506,37 @@
   .set-row input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#d8b98b}
   .set-row select{background:rgba(20,15,10,.65);color:rgba(255,242,220,.86);border:1px solid rgba(255,236,200,.18);border-radius:8px;padding:6px 8px;font-family:var(--zh);font-size:12px}
   .set-row .io-btn{flex:0 0 auto}
+
+  /* 桌宠功能说明 */
+  #petHelp{
+    position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(4,3,2,.68);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;transition:opacity .22s ease;
+  }
+  #petHelp.on{opacity:1;pointer-events:auto}
+  #petHelp .pet-help-card{
+    position:relative;width:min(86vw,360px);max-height:82vh;overflow-y:auto;
+    padding:24px 22px 20px;border-radius:18px;
+    background:linear-gradient(160deg,rgba(32,24,17,.97),rgba(18,14,10,.97));
+    border:1px solid rgba(255,224,170,.2);
+    box-shadow:0 24px 70px rgba(0,0,0,.55);
+    color:rgba(255,244,228,.88);font-family:var(--zh);
+    box-sizing:border-box;
+  }
+  #petHelp .pet-help-kicker{font-size:10px;letter-spacing:.22em;color:rgba(255,222,175,.5);margin-bottom:8px}
+  #petHelp h2{font-size:19px;font-weight:400;letter-spacing:.08em;color:#ffe9c4;margin:0 34px 14px 0}
+  #petHelp ul{list-style:none;margin:0;padding:0}
+  #petHelp li{font-size:12px;line-height:1.85;color:rgba(255,242,220,.72);padding:8px 0;border-bottom:1px solid rgba(255,236,200,.08)}
+  #petHelp li:last-child{border-bottom:0}
+  #petHelp li b{color:rgba(255,238,205,.96);font-weight:400}
+  #petHelp .pet-help-foot{font-size:11px;line-height:1.8;color:rgba(255,236,200,.42);margin:12px 0 0}
+  #petHelp .pet-help-close{
+    position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;
+    border:1px solid rgba(255,224,170,.18);background:rgba(255,255,255,.04);
+    color:rgba(255,238,210,.65);font-size:18px;line-height:1;cursor:pointer;
+  }
+  #petHelp .pet-help-close:active{background:rgba(255,224,170,.12)}
 </style>
 </head>
 <body>
@@ -1595,6 +1626,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.4"></circle><path d="M21 15l-5-5L5 20"></path></svg>
         只看背景
       </button>
+      <button type="button" role="menuitem" data-pet-act="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9.2a2.5 2.5 0 1 1 4.4 1.7c-.9.7-1.6 1.1-1.6 2.2"></path><circle cx="12" cy="16.8" r=".8" fill="currentColor" stroke="none"></circle></svg>
+        它能做什么
+      </button>
     </div>
     <div class="pet-zzz" id="petZzz"><span>z</span><span>z</span><span>Z</span></div>
     <div class="pet-art" id="petArt">
@@ -1634,6 +1669,22 @@
 </section>
 
 <!-- ══════════ 2. 展厅 ══════════ -->
+<div id="petHelp" role="dialog" aria-modal="true" aria-labelledby="petHelpTitle" aria-hidden="true">
+  <div class="pet-help-card">
+    <button class="pet-help-close" id="petHelpClose" type="button" aria-label="关闭">×</button>
+    <div class="pet-help-kicker">桌宠 · 功能说明</div>
+    <h2 id="petHelpTitle">这只小猫会做什么</h2>
+    <ul>
+      <li><b>点一下：</b>打开互动菜单，可以摸摸头、喂小鱼干、说说话、散散步、跳一下、睡一会儿。</li>
+      <li><b>按住拖动：</b>可以把它搬到别的位置，位置会被记住。</li>
+      <li><b>自己散步：</b>默认连续 60 秒没有互动，它会自己走一圈；可在「自定义 → 桌宠与显示」里关闭，或改成 2 / 5 分钟。</li>
+      <li><b>隐藏：</b>菜单里的「隐藏桌宠」；想找回来，去「自定义 → 桌宠与显示 → 显示桌宠」。</li>
+      <li><b>只看背景：</b>菜单里的「只看背景」会进入纯净模式；轻触任意处或按 Esc 退出。</li>
+      <li><b>专注：</b>开始专注时它会陪着你；专注、菜单打开、睡觉、拖动时不会自己走。</li>
+    </ul>
+    <p class="pet-help-foot">它会在首页待着。照片、日记和旅途在各自的入口里。</p>
+  </div>
+</div>
 <div id="pure-hint">轻触任意处退出纯净模式</div>
 
 <section class="screen page" id="gallery">
@@ -3237,6 +3288,7 @@
   var petBubble = $('petBubble');
   var petMenu = $('petMenu');
   var petAction = $('petAction');
+  var petHelp = $('petHelp');
   var homeEl = $('home');
   var petBubbleTimer = null;
   var petSleepTimer = null;
@@ -3389,6 +3441,25 @@
     }, 12000);
     showPetBubble('我睡一会儿。你忙你的。', 2400);
   }
+  function openPetHelp() {
+    if (!petHelp) return;
+    closePetMenu();
+    petHelp.classList.add('on');
+    petHelp.setAttribute('aria-hidden', 'false');
+  }
+  function closePetHelp() {
+    if (!petHelp) return;
+    petHelp.classList.remove('on');
+    petHelp.setAttribute('aria-hidden', 'true');
+  }
+  if (petHelp) {
+    petHelp.addEventListener('click', function (e) {
+      if (e.target === petHelp || e.target.closest('#petHelpClose')) closePetHelp();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && petHelp && petHelp.classList.contains('on')) closePetHelp();
+  });
   function closePetMenu() {
     petMenuOpen = false;
     petMenu.classList.remove('on');
@@ -3504,6 +3575,7 @@
     else if (act === 'sleep') petSleep();
     else if (act === 'hide') applyPetHidden(true);
     else if (act === 'pure') enterPureMode();
+    else if (act === 'help') openPetHelp();
   }
 
   petMenu.addEventListener('click', function (e) {
@@ -3632,6 +3704,7 @@
     pureHintTimer = setTimeout(function () { h.classList.remove('on'); }, 2400);
   }
   function enterPureMode() {
+    closePetHelp();
     closePetMenu();
     if (petBubble) petBubble.classList.remove('on');
     if (typeof show === 'function') show('home');
