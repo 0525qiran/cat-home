@@ -1336,54 +1336,16 @@
 
   /* ── 猫桌宠 ── */
   #desk-pet{
-    position:absolute;left:5%;top:56%;z-index:10;
-    width:clamp(78px,17vw,118px);
+    position:absolute;left:6%;top:62%;z-index:10;
+    width:clamp(58px,13vw,96px);
     cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-    filter:drop-shadow(0 10px 16px rgba(0,0,0,.3));
+    transition:left 3.2s linear,top 3.2s linear;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));
   }
-  #desk-pet.dragging{cursor:grabbing;z-index:16}
-  #desk-pet svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
-  #desk-pet:hover svg{filter:brightness(1.04)}
+  #desk-pet.dragging{cursor:grabbing;transition:none;z-index:16}
+  #desk-pet img{display:block;width:100%;height:auto;pointer-events:none;transition:transform .25s ease}
+  #desk-pet:hover img{transform:translateY(-2px)}
   #desk-pet:focus-visible{outline:1px solid rgba(255,226,180,.55);outline-offset:5px;border-radius:10px}
-
-  #petBody{transform-box:fill-box;transform-origin:50% 100%;animation:petBreathe 3.6s ease-in-out infinite}
-  #petHeadWrap{transform-box:fill-box;transform-origin:50% 100%;animation:petHeadBob 4.2s ease-in-out infinite}
-  #petTail{transform-box:fill-box;transform-origin:15% 78%;animation:petTailSway 3.8s ease-in-out infinite}
-  #petEarL{transform-box:fill-box;transform-origin:82% 100%;animation:petEarL 6.2s ease-in-out infinite}
-  #petEarR{transform-box:fill-box;transform-origin:18% 100%;animation:petEarR 7.1s ease-in-out infinite}
-  #petPupils{transition:transform .12s ease-out}
-  @keyframes petBreathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.025) translateY(-1px)}}
-  @keyframes petHeadBob{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-2px)}}
-  @keyframes petTailSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(9deg)}}
-  @keyframes petEarL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-8deg)}92%{transform:rotate(2deg)}}
-  @keyframes petEarR{0%,80%,100%{transform:rotate(0)}83%{transform:rotate(7deg)}86%{transform:rotate(-2deg)}}
-
-  #petHappyEyes,#petSleepEyes{display:none}
-  #desk-pet.happy #petEyesOpen,#desk-pet.sleeping #petEyesOpen{display:none}
-  #desk-pet.happy #petHappyEyes{display:block}
-  #desk-pet.sleeping #petSleepEyes{display:block}
-  #desk-pet.blink #petEyesOpen{transform:scaleY(.1);transform-origin:center;transform-box:fill-box}
-  #desk-pet.sleeping #petHeadWrap{animation:petSleep 5.2s ease-in-out infinite}
-  @keyframes petSleep{0%,100%{transform:translateY(2px) rotate(1.5deg)}50%{transform:translateY(4px) rotate(2.5deg)}}
-  .pet-zzz{opacity:0;transition:opacity .4s ease}
-  #desk-pet.sleeping .pet-zzz{opacity:1;animation:petZzz 2.8s ease-in-out infinite}
-  @keyframes petZzz{0%,100%{opacity:.2;transform:translateY(2px)}50%{opacity:.85;transform:translateY(-4px)}}
-
-  .pet-heart,.pet-fish{position:absolute;pointer-events:none;z-index:3}
-  .pet-heart svg,.pet-fish svg{display:block;width:100%;height:100%;overflow:visible}
-  .pet-heart{width:17px;height:17px;left:50%;top:22%;animation:petHeart 1.15s ease-out forwards}
-  .pet-fish{width:28px;height:18px;left:62%;top:44%;animation:petFish .95s ease-out forwards}
-  @keyframes petHeart{
-    0%{opacity:0;transform:translate(-50%,6px) scale(.4) rotate(-8deg)}
-    20%{opacity:1}
-    100%{opacity:0;transform:translate(calc(-50% + var(--dx,10px)),-52px) scale(1.1) rotate(var(--rot,8deg))}
-  }
-  @keyframes petFish{
-    0%{opacity:0;transform:translate(20px,-18px) rotate(18deg) scale(.7)}
-    25%{opacity:1}
-    100%{opacity:0;transform:translate(-18px,20px) rotate(-12deg) scale(.6)}
-  }
-
   .pet-bubble{
     position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;
     transform:translate(0,5px);opacity:0;pointer-events:none;
@@ -1405,48 +1367,11 @@
   }
   .pet-bubble.on{opacity:1;transform:translate(0,0)}
 
-  /* 写实桌宠：房间里的真猫就是桌宠，不再叠一只卡通猫 */
-  #real-pet{
-    position:absolute;right:4%;bottom:27%;z-index:10;
-    width:130px;height:72px;pointer-events:none;
-  }
-  #real-pet .pet-bubble{
-    left:auto;right:0;bottom:100%;
-    font-size:11.5px;
-  }
-  #real-pet .pet-bubble::after{
-    left:auto;right:26px;transform:translate(0,-50%) rotate(45deg);
-  }
-  .pet-zzz{
-    position:absolute;right:16px;top:-34px;z-index:2;
-    display:flex;align-items:flex-end;gap:2px;
-    color:rgba(255,225,180,.55);pointer-events:none;
-    transition:opacity .5s ease;
-  }
-  .pet-zzz span{
-    display:block;font-family:var(--serif);font-weight:600;line-height:1;
-    text-shadow:0 2px 10px rgba(0,0,0,.45);
-    animation:realPetZzz 3s ease-in-out infinite;
-  }
-  .pet-zzz span:nth-child(1){font-size:13px;animation-delay:.1s}
-  .pet-zzz span:nth-child(2){font-size:17px;animation-delay:.5s}
-  .pet-zzz span:nth-child(3){font-size:21px;animation-delay:.9s}
-  @keyframes realPetZzz{
-    0%,100%{opacity:.22;transform:translateY(2px)}
-    50%{opacity:.8;transform:translateY(-4px)}
-  }
-  @media (max-width:359px){
-    #real-pet{right:3%;bottom:27%;width:110px;height:62px}
-    .pet-zzz span:nth-child(1){font-size:11px}
-    .pet-zzz span:nth-child(2){font-size:14px}
-    .pet-zzz span:nth-child(3){font-size:18px}
-  }
-
   @media (min-width:768px){
-    #desk-pet{left:5%;top:58%;width:118px}
+    #desk-pet{left:5%;top:64%;width:92px}
   }
   @media (max-width:359px){
-    #desk-pet{width:76px;top:55%}
+    #desk-pet{width:56px;top:60%}
     .pet-bubble{font-size:10px;max-width:56vw}
   }
 
@@ -1523,9 +1448,9 @@
 
   <div id="home-toast" role="status" aria-live="polite"></div>
 
-  <div id=real-pet aria-hidden=true>
-    <div class=pet-bubble id=petBubble></div>
-    <div class=pet-zzz id=petZzz><span>z</span><span>z</span><span>Z</span></div>
+  <div id="desk-pet" role="button" tabindex="0" aria-label="猫桌宠：点一下摸摸，按住可以拖动">
+    <div class="pet-bubble" id="petBubble"></div>
+    <img id="petImg" src="assets/cat-sit.png" alt="">
   </div>
 
   <div class="brand">
@@ -2974,7 +2899,6 @@
     } else {
       if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
       focusRunning = true;
-      petResetIdle();
       showPetBubble('我陪你专注。', 2200);
       focusTimer = setInterval(function () {
         focusLeft--;
@@ -3002,113 +2926,167 @@
   $('focusReset').addEventListener('click', function (e) { e.stopPropagation(); resetFocus(); });
   renderFocus();
 
-  /* ───────── 写实桌宠：房间里的真猫就是桌宠 ───────── */
+  /* ───────── 桌宠：点点 / 拖动 / 打盹 / 偶尔散步 ───────── */
   var PET_KEY = 'cat-home-pet';
+  var PET_POS_KEY = 'cat-home-pet-pos';
   var today = new Date().toDateString();
-  var petData = { date: today, count: 0, fed: 0 };
+  var petData = { date: today, count: 0 };
   try {
-    var savedPet = JSON.parse(localStorage.getItem(PET_KEY) || 'null');
-    if (savedPet && savedPet.date === today && typeof savedPet.count === 'number') {
-      petData.count = savedPet.count;
-      petData.fed = typeof savedPet.fed === 'number' ? savedPet.fed : 0;
-    }
+    var saved = JSON.parse(localStorage.getItem(PET_KEY) || 'null');
+    if (saved && saved.date === today && typeof saved.count === 'number') petData = saved;
   } catch (e) {}
 
+  var pet = $('desk-pet');
+  var petImg = $('petImg');
   var petBubble = $('petBubble');
-  var petZzz = $('petZzz');
-  var realPet = $('real-pet');
   var homeEl = $('home');
-  var catZone = $('cat-zone');
+  var petSit = 'assets/cat-sit.png';
+  var petLook = 'assets/cat-look.png';
+  var petWalk = ['assets/cat-walk-1.png','assets/cat-walk-2.png','assets/cat-walk-3.png','assets/cat-walk-4.png'];
   var petBubbleTimer = null;
-  var petZzzTimer = null;
-  var petLastTap = 0;
+  var petWalkTimer = null;
+  var petWalking = false;
+  var petDrag = { active: false, moved: false, id: null, startX: 0, startY: 0, left: 0, top: 0 };
 
-  function savePetData() {
-    try { localStorage.setItem(PET_KEY, JSON.stringify(petData)); } catch (e) {}
+  function petClamp(left, top) {
+    var w = pet.offsetWidth || 70;
+    var h = pet.offsetHeight || 70;
+    var maxX = (homeEl ? homeEl.clientWidth : innerWidth) - w - 8;
+    var maxY = (homeEl ? homeEl.clientHeight : innerHeight) - h - 100;
+    return {
+      left: Math.max(8, Math.min(maxX, left)),
+      top: Math.max(58, Math.min(Math.max(58, maxY), top))
+    };
+  }
+  function savePetPos() {
+    try { localStorage.setItem(PET_POS_KEY, JSON.stringify({ left: pet.offsetLeft, top: pet.offsetTop })); } catch (e) {}
   }
   function showPetBubble(text, ms) {
     if (!petBubble) return;
     petBubble.textContent = text;
     petBubble.classList.add('on');
+    var pr = pet.getBoundingClientRect();
+    var hr = homeEl.getBoundingClientRect();
+    var bw = petBubble.offsetWidth;
+    var wantX = pr.left + pr.width / 2 - bw / 2;
+    var maxX = Math.max(8, homeEl.clientWidth - bw - 8);
+    var viewX = Math.max(8, Math.min(maxX, wantX));
+    petBubble.style.left = (viewX - pr.left) + 'px';
+    petBubble.style.setProperty('--arrow-x', Math.max(14, Math.min(bw - 14, pr.left + pr.width / 2 - viewX)) + 'px');
+    if (!petWalking) petImg.src = petLook;
     clearTimeout(petBubbleTimer);
-    petBubbleTimer = setTimeout(function () { petBubble.classList.remove('on'); }, ms || 2400);
-  }
-  function petResetIdle() {
-    if (!petZzz) return;
-    petZzz.style.opacity = '0';
-    clearTimeout(petZzzTimer);
-    petZzzTimer = setTimeout(function () { petZzz.style.opacity = '1'; }, 9000);
-  }
-  function petHearts(n) {
-    for (var i = 0; i < (n || 1); i++) {
-      var h = document.createElement('span');
-      h.className = 'pet-heart';
-      h.style.left = (45 + Math.random() * 18) + '%';
-      h.style.setProperty('--dx', (Math.random() * 24 - 12) + 'px');
-      h.style.setProperty('--rot', (Math.random() * 18 - 9) + 'deg');
-      h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-8.6C.8 8.8 3 5.5 6.4 5.5c2 0 3.4 1.1 5.6 3.4 2.2-2.3 3.6-3.4 5.6-3.4 3.4 0 5.6 3.3 3.7 6.9C19 16.6 12 21 12 21z" fill="#f0a28f"></path></svg>';
-      realPet.appendChild(h);
-      (function (node) { setTimeout(function () { node.remove(); }, 1200); })(h);
-    }
-  }
-  function petFish() {
-    var f = document.createElement('span');
-    f.className = 'pet-fish';
-    f.innerHTML = '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10 Q10 2 20 10 Q10 18 2 10Z" fill="#e8b76e" stroke="#6b4030" stroke-width="1.6"/><path d="M20 10 L30 4 V16 Z" fill="#e8b76e" stroke="#6b4030" stroke-width="1.6"/><circle cx="8.5" cy="9" r="1.2" fill="#4a2f25"/></svg>';
-    realPet.appendChild(f);
-    setTimeout(function () { f.remove(); }, 1000);
+    petBubbleTimer = setTimeout(function () {
+      petBubble.classList.remove('on');
+      if (!petWalking && !focusRunning) petImg.src = petSit;
+    }, ms || 2400);
   }
   function petTouch() {
-    petResetIdle();
     petData.count++;
-    savePetData();
-    petHearts(petData.count % 10 === 0 ? 4 : 2);
+    try { localStorage.setItem(PET_KEY, JSON.stringify(petData)); } catch (e) {}
+    pet.classList.remove('pop');
+    void pet.offsetWidth;
+    pet.classList.add('pop');
     var lines = ['呼噜呼噜。', '今天也辛苦了。', '我在这里。', '再摸一下也可以。', '猫窝的灯还亮着。'];
-    showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2400);
+    showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2500);
     if (petData.count % 10 === 0) showToast('猫已经让你摸了 ' + petData.count + ' 次。');
   }
-  function petFeed() {
-    petResetIdle();
-    petFish();
-    petData.fed = (petData.fed || 0) + 1;
-    savePetData();
-    showPetBubble('小鱼干，好吃。今天吃了 ' + petData.fed + ' 次。', 2300);
-    petHearts(1);
-  }
   function petTap() {
-    var now = Date.now();
-    if (now - petLastTap < 360) {
-      petLastTap = 0;
-      petFeed();
-    } else {
-      petLastTap = now;
-      petTouch();
-    }
+    if (!pet) return;
+    if (petDrag.moved) { petDrag.moved = false; return; }
+    petTouch();
   }
-  if (catZone) {
-    catZone.addEventListener('click', function (e) {
-      e.stopPropagation();
-      petTap();
-    });
+
+  pet.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var r = pet.getBoundingClientRect();
+    var hr = homeEl.getBoundingClientRect();
+    petDrag.active = true;
+    petDrag.moved = false;
+    petDrag.id = e.pointerId;
+    petDrag.startX = e.clientX;
+    petDrag.startY = e.clientY;
+    petDrag.left = r.left - hr.left;
+    petDrag.top = r.top - hr.top;
+    try { pet.setPointerCapture(e.pointerId); } catch (err) {}
+    pet.classList.add('dragging');
+    pet.style.transition = 'none';
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  pet.addEventListener('pointermove', function (e) {
+    if (!petDrag.active || e.pointerId !== petDrag.id) return;
+    var dx = e.clientX - petDrag.startX;
+    var dy = e.clientY - petDrag.startY;
+    if (!petDrag.moved && Math.sqrt(dx * dx + dy * dy) > 5) petDrag.moved = true;
+    if (!petDrag.moved) return;
+    var pos = petClamp(petDrag.left + dx, petDrag.top + dy);
+    pet.style.left = pos.left + 'px';
+    pet.style.top = pos.top + 'px';
+    e.preventDefault();
+  });
+  function endPetDrag(e) {
+    if (!petDrag.active) return;
+    if (e.pointerId !== undefined && e.pointerId !== petDrag.id) return;
+    var moved = petDrag.moved;
+    petDrag.active = false;
+    pet.classList.remove('dragging');
+    pet.style.transition = '';
+    try { pet.releasePointerCapture(petDrag.id); } catch (err) {}
+    if (moved) savePetPos();
   }
-  window.addEventListener('keydown', function (e) {
-    if (e.key === 'f' || e.key === 'F') {
-      if (homeEl && homeEl.classList.contains('on')) {
-        e.preventDefault();
-        petFeed();
-      }
-    }
+  pet.addEventListener('pointerup', endPetDrag);
+  pet.addEventListener('pointercancel', endPetDrag);
+  pet.addEventListener('click', function (e) { e.stopPropagation(); petTap(); });
+  pet.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); petTouch(); }
   });
 
-  // 第一次看到它时轻轻提示一下
+  // 记住上次拖动的位置；没有就用 CSS 里的默认位置
   try {
-    if (!localStorage.getItem('cat-home-pet-intro')) {
-      setTimeout(function () {
-        showPetBubble('点点这里的猫；双击有小鱼干。', 3400);
-        try { localStorage.setItem('cat-home-pet-intro', '1'); } catch (e) {}
-      }, 1600);
+    var savedPos = JSON.parse(localStorage.getItem(PET_POS_KEY) || 'null');
+    if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+      var p0 = petClamp(savedPos.left, savedPos.top);
+      pet.style.left = p0.left + 'px';
+      pet.style.top = p0.top + 'px';
     }
   } catch (e) {}
+  window.addEventListener('resize', function () {
+    if (petDrag.active) return;
+    var p = petClamp(pet.offsetLeft, pet.offsetTop);
+    pet.style.left = p.left + 'px';
+    pet.style.top = p.top + 'px';
+  });
+
+  // 偶尔自己走两步；专注时坐在旁边，不打扰
+  function petWalkStep() {
+    if (!pet || petDrag.active || focusRunning || document.hidden) return;
+    var homeW = homeEl.clientWidth;
+    var current = pet.offsetLeft;
+    var dir = current > homeW * 0.62 ? -1 : current < homeW * 0.2 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+    var dist = 36 + Math.random() * 64;
+    var pos = petClamp(current + dir * dist, pet.offsetTop);
+    if (Math.abs(pos.left - current) < 8) return;
+    petWalking = true;
+    var fi = 0;
+    petImg.src = petWalk[fi];
+    pet.style.transition = 'left 3.2s linear, top 3.2s linear';
+    pet.style.left = pos.left + 'px';
+    pet.style.top = pos.top + 'px';
+    var walkFrames = setInterval(function () {
+      if (!petWalking) return;
+      fi = (fi + 1) % petWalk.length;
+      petImg.src = petWalk[fi];
+    }, 170);
+    clearTimeout(petWalkTimer);
+    petWalkTimer = setTimeout(function () {
+      clearInterval(walkFrames);
+      petWalking = false;
+      if (!focusRunning) petImg.src = petSit;
+      pet.style.transition = '';
+      savePetPos();
+    }, 3300);
+  }
+  setInterval(petWalkStep, 26000);
 
   /* ───────── 小提示 ───────── */
   var toastTimer = null;
