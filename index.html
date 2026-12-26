@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0908">
+<link rel="icon" href="assets/cat-sit.png">
+<link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
 <title>猫窝</title>
 <!--
   ═══════════════════════════════════════════════════════════
@@ -28,9 +31,14 @@
   ═══════════════════════════════════════════════════════════
 -->
 <style>
+  :root{
+    --zh:"LXGW WenKai","Songti SC","STSong",serif;
+    --serif:"Cormorant Garamond","Times New Roman",serif;
+  }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#0a0908;color:#ece4d0;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-family:var(--zh);
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
     overscroll-behavior:none}
   body{position:fixed;inset:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 
@@ -84,7 +92,7 @@
   .brand h1{
     font-size:16px;letter-spacing:.66em;text-indent:.66em;font-weight:400;
     color:rgba(255,244,224,.92);
-    font-family:"Songti SC","STSong",serif;
+    font-family:var(--zh);
     text-shadow:0 2px 18px rgba(0,0,0,.75), 0 0 40px rgba(255,190,110,.25);
   }
   .brand p{
@@ -167,7 +175,7 @@
   .page-title{
     font-size:14px;letter-spacing:.4em;text-indent:.4em;
     color:rgba(236,228,208,.8);
-    font-family:"Songti SC","STSong",serif;
+    font-family:var(--zh);
   }
   .page-body{padding:10px 22px 0;color:rgba(236,228,208,.6);font-size:13px;line-height:1.9}
   .empty{
@@ -241,7 +249,7 @@
   }
   @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .card .txt{font-size:14px;line-height:1.85;color:rgba(236,228,208,.86);white-space:pre-wrap;word-break:break-word}
-  .card .meta{margin-top:10px;font-size:10.5px;letter-spacing:.12em;color:rgba(236,228,208,.28)}
+  .card .meta{margin-top:10px;font-family:var(--serif);font-size:10.5px;letter-spacing:.12em;color:rgba(236,228,208,.28)}
   .card .del{
     position:absolute;top:10px;right:10px;
     width:26px;height:26px;border-radius:50%;
@@ -883,7 +891,7 @@
     background:linear-gradient(135deg, rgba(255,210,140,.055), rgba(255,210,140,.015));
     border:1px dashed rgba(255,210,140,.22);
     font-size:12px; line-height:2.1; color:rgba(255,238,210,.62);
-    font-family:"Songti SC","STSong",serif;
+    font-family:var(--zh);
   }
   .secret .hl{ color:rgba(255,225,175,.92) }
 
@@ -1075,6 +1083,7 @@
   .ex-date{
     margin-top:9px; font-size:10px; letter-spacing:.16em;
     color:rgba(255,244,228,.3);
+    font-family:var(--serif);
   }
   .ex-del{
     float:right; width:22px; height:22px; border-radius:50%;
@@ -1100,7 +1109,7 @@
   }
   .d-date{
     position:absolute; left:10px; top:18px; width:40px; text-align:center;
-    font-family:"SF Mono",Consolas,monospace;
+    font-family:var(--serif);
   }
   .d-date .dd{ font-size:19px; font-weight:600; color:rgba(255,225,175,.92); line-height:1; }
   .d-date .mm{ margin-top:4px; font-size:9px; letter-spacing:.12em; color:rgba(255,244,228,.34); }
@@ -1112,6 +1121,7 @@
   .d-meta{
     margin-top:10px; font-size:10px; letter-spacing:.14em;
     color:rgba(255,244,228,.26);
+    font-family:var(--serif);
   }
   .d-del{
     position:absolute; right:10px; top:10px;
