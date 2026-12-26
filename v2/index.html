@@ -1405,6 +1405,43 @@
   }
   .pet-bubble.on{opacity:1;transform:translate(0,0)}
 
+  /* 写实桌宠：房间里的真猫就是桌宠，不再叠一只卡通猫 */
+  #real-pet{
+    position:absolute;right:4%;bottom:27%;z-index:10;
+    width:130px;height:72px;pointer-events:none;
+  }
+  #real-pet .pet-bubble{
+    left:auto;right:0;bottom:100%;
+    font-size:11.5px;
+  }
+  #real-pet .pet-bubble::after{
+    left:auto;right:26px;transform:translate(0,-50%) rotate(45deg);
+  }
+  .pet-zzz{
+    position:absolute;right:16px;top:-34px;z-index:2;
+    display:flex;align-items:flex-end;gap:2px;
+    color:rgba(255,225,180,.55);pointer-events:none;
+    transition:opacity .5s ease;
+  }
+  .pet-zzz span{
+    display:block;font-family:var(--serif);font-weight:600;line-height:1;
+    text-shadow:0 2px 10px rgba(0,0,0,.45);
+    animation:realPetZzz 3s ease-in-out infinite;
+  }
+  .pet-zzz span:nth-child(1){font-size:13px;animation-delay:.1s}
+  .pet-zzz span:nth-child(2){font-size:17px;animation-delay:.5s}
+  .pet-zzz span:nth-child(3){font-size:21px;animation-delay:.9s}
+  @keyframes realPetZzz{
+    0%,100%{opacity:.22;transform:translateY(2px)}
+    50%{opacity:.8;transform:translateY(-4px)}
+  }
+  @media (max-width:359px){
+    #real-pet{right:3%;bottom:27%;width:110px;height:62px}
+    .pet-zzz span:nth-child(1){font-size:11px}
+    .pet-zzz span:nth-child(2){font-size:14px}
+    .pet-zzz span:nth-child(3){font-size:18px}
+  }
+
   @media (min-width:768px){
     #desk-pet{left:5%;top:58%;width:118px}
   }
@@ -1486,97 +1523,9 @@
 
   <div id="home-toast" role="status" aria-live="polite"></div>
 
-  <div id="desk-pet" role="button" tabindex="0" aria-label="猫桌宠：点一下摸摸，双击喂小鱼干，按住可以拖动">
-    <div class="pet-bubble" id="petBubble"></div>
-    <svg viewBox="0 0 200 220" aria-hidden="true">
-      <defs>
-        <radialGradient id="petGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#ffd9a0" stop-opacity=".32"></stop>
-          <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"></stop>
-        </radialGradient>
-        <linearGradient id="petFur" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3dd"></stop>
-          <stop offset="1" stop-color="#f0d2a4"></stop>
-        </linearGradient>
-        <linearGradient id="petOrange" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f1b579"></stop>
-          <stop offset="1" stop-color="#d88a50"></stop>
-        </linearGradient>
-        <radialGradient id="petEye" cx="45%" cy="40%" r="62%">
-          <stop offset="0" stop-color="#ffe08c"></stop>
-          <stop offset=".55" stop-color="#e7a24a"></stop>
-          <stop offset="1" stop-color="#b66b2e"></stop>
-        </radialGradient>
-      </defs>
-
-      <circle cx="100" cy="124" r="90" fill="url(#petGlow)"></circle>
-      <ellipse cx="100" cy="204" rx="55" ry="8" fill="rgba(30,18,10,.28)"></ellipse>
-
-      <g id="petTail">
-        <path d="M138 166 C168 177 187 158 178 136 C173 124 159 125 160 137 C162 149 149 158 132 155" fill="none" stroke="#5a3929" stroke-width="15" stroke-linecap="round"></path>
-        <path d="M138 166 C168 177 187 158 178 136 C173 124 159 125 160 137 C162 149 149 158 132 155" fill="none" stroke="url(#petOrange)" stroke-width="9.5" stroke-linecap="round"></path>
-        <path d="M172 133 C176 138 178 143 176 148" fill="none" stroke="#f8dfb8" stroke-width="8" stroke-linecap="round"></path>
-      </g>
-
-      <g id="petBody">
-        <ellipse cx="68" cy="184" rx="21" ry="14" fill="#f6e0bc" stroke="#5a3929" stroke-width="4"></ellipse>
-        <ellipse cx="132" cy="184" rx="21" ry="14" fill="#f6e0bc" stroke="#5a3929" stroke-width="4"></ellipse>
-        <ellipse cx="100" cy="163" rx="47" ry="37" fill="url(#petFur)" stroke="#5a3929" stroke-width="4"></ellipse>
-        <path d="M55 151 Q69 132 92 141 Q82 154 86 173 Q67 173 55 163Z" fill="url(#petOrange)" opacity=".95"></path>
-        <ellipse cx="102" cy="172" rx="27" ry="23" fill="#fff5e4" opacity=".86"></ellipse>
-        <ellipse cx="86" cy="193" rx="14" ry="8" fill="#fff0d6" stroke="#5a3929" stroke-width="4"></ellipse>
-        <ellipse cx="116" cy="193" rx="14" ry="8" fill="#fff0d6" stroke="#5a3929" stroke-width="4"></ellipse>
-        <path d="M82 192v5M90 192v5M112 192v5M120 192v5" stroke="#c69768" stroke-width="2" stroke-linecap="round"></path>
-      </g>
-
-      <g id="petHeadWrap">
-        <g id="petHead">
-          <g id="petEarL">
-            <path d="M58 68 L46 22 Q44 16 51 19 L92 46 Z" fill="url(#petOrange)" stroke="#5a3929" stroke-width="4" stroke-linejoin="round"></path>
-            <path d="M60 57 L54 32 L78 46 Z" fill="#f2b1a5"></path>
-          </g>
-          <g id="petEarR">
-            <path d="M142 68 L154 22 Q156 16 149 19 L108 46 Z" fill="url(#petOrange)" stroke="#5a3929" stroke-width="4" stroke-linejoin="round"></path>
-            <path d="M140 57 L146 32 L122 46 Z" fill="#f2b1a5"></path>
-          </g>
-          <ellipse cx="100" cy="94" rx="62" ry="58" fill="url(#petFur)" stroke="#5a3929" stroke-width="4"></ellipse>
-          <path d="M50 77 Q62 37 91 47 Q77 55 80 76 Q64 69 50 77Z" fill="url(#petOrange)" opacity=".95"></path>
-          <path d="M100 43q-4 12 0 21M111 46q-2 10 1 16" fill="none" stroke="#d98b50" stroke-width="5" stroke-linecap="round"></path>
-          <ellipse cx="68" cy="112" rx="10" ry="6" fill="#f3a99c" opacity=".62"></ellipse>
-          <ellipse cx="132" cy="112" rx="10" ry="6" fill="#f3a99c" opacity=".62"></ellipse>
-
-          <g id="petEyesOpen">
-            <ellipse cx="77" cy="94" rx="11.5" ry="15" fill="#3f271f"></ellipse>
-            <ellipse cx="123" cy="94" rx="11.5" ry="15" fill="#3f271f"></ellipse>
-            <g id="petPupils">
-              <ellipse cx="77" cy="95" rx="7" ry="10" fill="url(#petEye)"></ellipse>
-              <ellipse cx="123" cy="95" rx="7" ry="10" fill="url(#petEye)"></ellipse>
-              <circle cx="79" cy="90" r="2.8" fill="#fffaf0"></circle>
-              <circle cx="125" cy="90" r="2.8" fill="#fffaf0"></circle>
-              <circle cx="74" cy="100" r="1.3" fill="#fffaf0" opacity=".8"></circle>
-              <circle cx="120" cy="100" r="1.3" fill="#fffaf0" opacity=".8"></circle>
-            </g>
-          </g>
-          <g id="petHappyEyes">
-            <path d="M66 96 Q77 84 88 96" fill="none" stroke="#3f271f" stroke-width="4.5" stroke-linecap="round"></path>
-            <path d="M112 96 Q123 84 134 96" fill="none" stroke="#3f271f" stroke-width="4.5" stroke-linecap="round"></path>
-          </g>
-          <g id="petSleepEyes">
-            <path d="M67 95 Q77 104 87 95" fill="none" stroke="#3f271f" stroke-width="4" stroke-linecap="round"></path>
-            <path d="M113 95 Q123 104 133 95" fill="none" stroke="#3f271f" stroke-width="4" stroke-linecap="round"></path>
-          </g>
-
-          <path d="M100 107 Q96 113 100 115 Q104 113 100 107Z" fill="#e99890" stroke="#6b4030" stroke-width="2"></path>
-          <path d="M100 115 Q95 122 89 118M100 115 Q105 122 111 118" fill="none" stroke="#6b4030" stroke-width="3" stroke-linecap="round"></path>
-          <path d="M60 105l-17-5M60 113l-18 3M140 105l17-5M140 113l18 3" fill="none" stroke="#8a5a42" stroke-width="2" stroke-linecap="round" opacity=".7"></path>
-
-          <g class="pet-zzz">
-            <text x="145" y="53" fill="#ffe0b5" font-size="15" font-family="'LXGW WenKai',serif">z</text>
-            <text x="157" y="39" fill="#ffe0b5" font-size="11" font-family="'LXGW WenKai',serif">z</text>
-          </g>
-        </g>
-      </g>
-    </svg>
+  <div id=real-pet aria-hidden=true>
+    <div class=pet-bubble id=petBubble></div>
+    <div class=pet-zzz id=petZzz><span>z</span><span>z</span><span>Z</span></div>
   </div>
 
   <div class="brand">
@@ -3053,9 +3002,8 @@
   $('focusReset').addEventListener('click', function (e) { e.stopPropagation(); resetFocus(); });
   renderFocus();
 
-  /* ───────── 桌宠：动漫分层 / 视线跟随 / 摸摸 / 小鱼干 / 打盹 ───────── */
+  /* ───────── 写实桌宠：房间里的真猫就是桌宠 ───────── */
   var PET_KEY = 'cat-home-pet';
-  var PET_POS_KEY = 'cat-home-pet-pos';
   var today = new Date().toDateString();
   var petData = { date: today, count: 0, fed: 0 };
   try {
@@ -3066,29 +3014,15 @@
     }
   } catch (e) {}
 
-  var pet = $('desk-pet');
   var petBubble = $('petBubble');
-  var petHead = $('petHead');
-  var petPupils = $('petPupils');
+  var petZzz = $('petZzz');
+  var realPet = $('real-pet');
   var homeEl = $('home');
+  var catZone = $('cat-zone');
   var petBubbleTimer = null;
-  var petIdleTimer = null;
+  var petZzzTimer = null;
   var petLastTap = 0;
-  var petDrag = { active: false, moved: false, id: null, startX: 0, startY: 0, left: 0, top: 0 };
 
-  function petClamp(left, top) {
-    var w = pet.offsetWidth || 84;
-    var h = pet.offsetHeight || 92;
-    var maxX = (homeEl ? homeEl.clientWidth : innerWidth) - w - 8;
-    var maxY = (homeEl ? homeEl.clientHeight : innerHeight) - h - 100;
-    return {
-      left: Math.max(8, Math.min(maxX, left)),
-      top: Math.max(58, Math.min(Math.max(58, maxY), top))
-    };
-  }
-  function savePetPos() {
-    try { localStorage.setItem(PET_POS_KEY, JSON.stringify({ left: pet.offsetLeft, top: pet.offsetTop })); } catch (e) {}
-  }
   function savePetData() {
     try { localStorage.setItem(PET_KEY, JSON.stringify(petData)); } catch (e) {}
   }
@@ -3096,38 +3030,24 @@
     if (!petBubble) return;
     petBubble.textContent = text;
     petBubble.classList.add('on');
-    var pr = pet.getBoundingClientRect();
-    var bw = petBubble.offsetWidth;
-    var wantX = pr.left + pr.width / 2 - bw / 2;
-    var maxX = Math.max(8, homeEl.clientWidth - bw - 8);
-    var viewX = Math.max(8, Math.min(maxX, wantX));
-    petBubble.style.left = (viewX - pr.left) + 'px';
-    petBubble.style.setProperty('--arrow-x', Math.max(14, Math.min(bw - 14, pr.left + pr.width / 2 - viewX)) + 'px');
     clearTimeout(petBubbleTimer);
     petBubbleTimer = setTimeout(function () { petBubble.classList.remove('on'); }, ms || 2400);
   }
   function petResetIdle() {
-    clearTimeout(petIdleTimer);
-    pet.classList.remove('sleeping');
-    petIdleTimer = setTimeout(function () {
-      if (!focusRunning && !petDrag.active) pet.classList.add('sleeping');
-    }, 48000);
-  }
-  function petHappy(ms) {
-    pet.classList.remove('happy');
-    void pet.offsetWidth;
-    pet.classList.add('happy');
-    setTimeout(function () { pet.classList.remove('happy'); }, ms || 1300);
+    if (!petZzz) return;
+    petZzz.style.opacity = '0';
+    clearTimeout(petZzzTimer);
+    petZzzTimer = setTimeout(function () { petZzz.style.opacity = '1'; }, 9000);
   }
   function petHearts(n) {
     for (var i = 0; i < (n || 1); i++) {
       var h = document.createElement('span');
       h.className = 'pet-heart';
-      h.style.left = (42 + Math.random() * 18) + '%';
-      h.style.setProperty('--dx', (Math.random() * 28 - 14) + 'px');
-      h.style.setProperty('--rot', (Math.random() * 22 - 11) + 'deg');
+      h.style.left = (45 + Math.random() * 18) + '%';
+      h.style.setProperty('--dx', (Math.random() * 24 - 12) + 'px');
+      h.style.setProperty('--rot', (Math.random() * 18 - 9) + 'deg');
       h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-8.6C.8 8.8 3 5.5 6.4 5.5c2 0 3.4 1.1 5.6 3.4 2.2-2.3 3.6-3.4 5.6-3.4 3.4 0 5.6 3.3 3.7 6.9C19 16.6 12 21 12 21z" fill="#f0a28f"></path></svg>';
-      pet.appendChild(h);
+      realPet.appendChild(h);
       (function (node) { setTimeout(function () { node.remove(); }, 1200); })(h);
     }
   }
@@ -3135,19 +3055,13 @@
     var f = document.createElement('span');
     f.className = 'pet-fish';
     f.innerHTML = '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10 Q10 2 20 10 Q10 18 2 10Z" fill="#e8b76e" stroke="#6b4030" stroke-width="1.6"/><path d="M20 10 L30 4 V16 Z" fill="#e8b76e" stroke="#6b4030" stroke-width="1.6"/><circle cx="8.5" cy="9" r="1.2" fill="#4a2f25"/></svg>';
-    pet.appendChild(f);
+    realPet.appendChild(f);
     setTimeout(function () { f.remove(); }, 1000);
   }
   function petTouch() {
-    var wasSleeping = pet.classList.contains('sleeping');
     petResetIdle();
-    if (wasSleeping) {
-      showPetBubble('唔……醒了。', 1800);
-      return;
-    }
     petData.count++;
     savePetData();
-    petHappy(1250);
     petHearts(petData.count % 10 === 0 ? 4 : 2);
     var lines = ['呼噜呼噜。', '今天也辛苦了。', '我在这里。', '再摸一下也可以。', '猫窝的灯还亮着。'];
     showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2400);
@@ -3155,16 +3069,13 @@
   }
   function petFeed() {
     petResetIdle();
-    pet.classList.remove('sleeping');
-    petHappy(1150);
     petFish();
     petData.fed = (petData.fed || 0) + 1;
     savePetData();
     showPetBubble('小鱼干，好吃。今天吃了 ' + petData.fed + ' 次。', 2300);
+    petHearts(1);
   }
   function petTap() {
-    if (!pet) return;
-    if (petDrag.moved) { petDrag.moved = false; return; }
     var now = Date.now();
     if (now - petLastTap < 360) {
       petLastTap = 0;
@@ -3174,111 +3085,26 @@
       petTouch();
     }
   }
-
-  // 眼睛和脑袋跟着鼠标 / 手指轻轻转
-  function petLookAt(x, y) {
-    if (!petPupils) return;
-    if (pet.classList.contains('sleeping') || pet.classList.contains('happy')) return;
-    var r = pet.getBoundingClientRect();
-    var dx = (x - (r.left + r.width * 0.5)) / Math.max(1, r.width * 0.5);
-    var dy = (y - (r.top + r.height * 0.42)) / Math.max(1, r.height * 0.5);
-    dx = Math.max(-1, Math.min(1, dx));
-    dy = Math.max(-1, Math.min(1, dy));
-    petPupils.setAttribute('transform', 'translate(' + (dx * 2.6).toFixed(1) + ' ' + (dy * 1.9).toFixed(1) + ')');
-    if (petHead) petHead.setAttribute('transform', 'rotate(' + (dx * 4.2).toFixed(1) + ' 100 100)');
+  if (catZone) {
+    catZone.addEventListener('click', function (e) {
+      e.stopPropagation();
+      petTap();
+    });
   }
-  function petLookHome() {
-    if (petPupils) petPupils.setAttribute('transform', 'translate(0 0)');
-    if (petHead) petHead.setAttribute('transform', 'rotate(0 100 100)');
-  }
-  window.addEventListener('pointermove', function (e) {
-    if (!petDrag.active) petLookAt(e.clientX, e.clientY);
-  });
-  window.addEventListener('mouseleave', petLookHome);
-
-  // 眨眼睛
-  function petBlink() {
-    if (!pet || pet.classList.contains('sleeping') || pet.classList.contains('happy')) return;
-    pet.classList.add('blink');
-    setTimeout(function () { pet.classList.remove('blink'); }, 120);
-  }
-  (function petBlinkLoop() {
-    if (!document.hidden) petBlink();
-    setTimeout(petBlinkLoop, 2400 + Math.random() * 3000);
-  })();
-
-  // 拖动
-  pet.addEventListener('pointerdown', function (e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    var r = pet.getBoundingClientRect();
-    var hr = homeEl.getBoundingClientRect();
-    petResetIdle();
-    petDrag.active = true;
-    petDrag.moved = false;
-    petDrag.id = e.pointerId;
-    petDrag.startX = e.clientX;
-    petDrag.startY = e.clientY;
-    petDrag.left = r.left - hr.left;
-    petDrag.top = r.top - hr.top;
-    try { pet.setPointerCapture(e.pointerId); } catch (err) {}
-    pet.classList.add('dragging');
-    pet.classList.remove('happy');
-    e.preventDefault();
-    e.stopPropagation();
-  });
-  pet.addEventListener('pointermove', function (e) {
-    if (!petDrag.active || e.pointerId !== petDrag.id) return;
-    var dx = e.clientX - petDrag.startX;
-    var dy = e.clientY - petDrag.startY;
-    if (!petDrag.moved && Math.sqrt(dx * dx + dy * dy) > 5) petDrag.moved = true;
-    if (!petDrag.moved) return;
-    var pos = petClamp(petDrag.left + dx, petDrag.top + dy);
-    pet.style.left = pos.left + 'px';
-    pet.style.top = pos.top + 'px';
-    e.preventDefault();
-  });
-  function endPetDrag(e) {
-    if (!petDrag.active) return;
-    if (e.pointerId !== undefined && e.pointerId !== petDrag.id) return;
-    var moved = petDrag.moved;
-    petDrag.active = false;
-    pet.classList.remove('dragging');
-    try { pet.releasePointerCapture(petDrag.id); } catch (err) {}
-    if (moved) {
-      savePetPos();
-      petResetIdle();
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') {
+      if (homeEl && homeEl.classList.contains('on')) {
+        e.preventDefault();
+        petFeed();
+      }
     }
-  }
-  pet.addEventListener('pointerup', endPetDrag);
-  pet.addEventListener('pointercancel', endPetDrag);
-  pet.addEventListener('click', function (e) { e.stopPropagation(); petTap(); });
-  pet.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); });
-  pet.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); petTouch(); }
-    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); e.stopPropagation(); petFeed(); }
   });
-
-  try {
-    var savedPos = JSON.parse(localStorage.getItem(PET_POS_KEY) || 'null');
-    if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
-      var p0 = petClamp(savedPos.left, savedPos.top);
-      pet.style.left = p0.left + 'px';
-      pet.style.top = p0.top + 'px';
-    }
-  } catch (e) {}
-  window.addEventListener('resize', function () {
-    if (petDrag.active) return;
-    var p = petClamp(pet.offsetLeft, pet.offsetTop);
-    pet.style.left = p.left + 'px';
-    pet.style.top = p.top + 'px';
-  });
-  petResetIdle();
 
   // 第一次看到它时轻轻提示一下
   try {
     if (!localStorage.getItem('cat-home-pet-intro')) {
       setTimeout(function () {
-        showPetBubble('点我；双击有小鱼干。', 3200);
+        showPetBubble('点点这里的猫；双击有小鱼干。', 3400);
         try { localStorage.setItem('cat-home-pet-intro', '1'); } catch (e) {}
       }, 1600);
     }
