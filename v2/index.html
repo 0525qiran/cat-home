@@ -1348,12 +1348,13 @@
   #desk-pet:focus-visible{outline:1px solid rgba(255,226,180,.55);outline-offset:5px;border-radius:10px}
   .pet-bubble{
     position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;
+    width:max-content;
     transform:translate(0,5px);opacity:0;pointer-events:none;
     max-width:min(62vw,230px);padding:8px 12px;border-radius:13px;
     border:1px solid rgba(255,226,180,.24);
     background:rgba(23,17,12,.84);color:rgba(255,244,226,.92);
     font-family:var(--zh);font-size:11px;line-height:1.55;letter-spacing:.04em;
-    white-space:nowrap;text-align:center;
+    white-space:normal;text-align:center;
     box-shadow:0 10px 28px rgba(0,0,0,.35);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     transition:opacity .25s ease,transform .25s ease;
@@ -1507,19 +1508,19 @@
     <div class="pet-menu" id="petMenu" role="menu" aria-label="和猫互动">
       <button type="button" role="menuitem" data-pet-act="touch">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="9.2" rx="2.1" ry="2.8" transform="rotate(-22 6.2 9.2)"></ellipse><ellipse cx="10.1" cy="5.5" rx="2" ry="2.7"></ellipse><ellipse cx="14.1" cy="5.5" rx="2" ry="2.7"></ellipse><ellipse cx="18" cy="9.2" rx="2.1" ry="2.8" transform="rotate(22 18 9.2)"></ellipse><path d="M12 10.2c-2.3 0-4.4 1.4-4.4 3.5 0 1.7 1.5 2.6 2.9 2.6 1 0 1.1.5 1.5.5s.5-.5 1.5-.5c1.4 0 2.9-.9 2.9-2.6 0-2.1-2.1-3.5-4.4-3.5z"></path></svg>
-        摸摸
+        轻抚
       </button>
       <button type="button" role="menuitem" data-pet-act="feed">
         <svg viewBox="0 0 32 20" fill="#e8b76e" aria-hidden="true"><path d="M2 10 Q10 2 20 10 Q10 18 2 10Z"></path><path d="M20 10 L30 4 V16 Z"></path></svg>
-        喂小鱼干
+        献上小鱼干
       </button>
       <button type="button" role="menuitem" data-pet-act="chat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg>
-        聊聊天
+        说会儿话
       </button>
       <button type="button" role="menuitem" data-pet-act="sleep">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 15.5A8 8 0 0 1 8.5 5a7 7 0 1 0 10.5 10.5z"></path></svg>
-        打个盹
+        小憩片刻
       </button>
     </div>
     <div class="pet-zzz" id="petZzz"><span>z</span><span>z</span><span>Z</span></div>
@@ -2972,7 +2973,7 @@
     } else {
       if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
       focusRunning = true;
-      showPetBubble('我陪你专注。', 2200);
+      showPetBubble('专心些。我……陪你一会儿。', 2400);
       focusTimer = setInterval(function () {
         focusLeft--;
         if (focusLeft <= 0) {
@@ -2980,8 +2981,8 @@
           focusRunning = false;
           clearInterval(focusTimer);
           focusTimer = null;
-          showToast('专注完成，伸个懒腰。');
-          showPetBubble('专注完成。', 2400);
+          showToast('专注结束。歇一歇，不算偷懒。');
+          showPetBubble('还算认真。准你歇一歇。', 2600);
         }
         renderFocus();
       }, 1000);
@@ -3097,9 +3098,9 @@
     savePetData();
     petPop();
     petHearts(petData.count % 10 === 0 ? 4 : 2);
-    var lines = ['呼噜呼噜。', '今天也辛苦了。', '我在这里。', '再摸一下也可以。', '猫窝的灯还亮着。'];
-    showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2500);
-    if (petData.count % 10 === 0) showToast('猫已经让你摸了 ' + petData.count + ' 次。');
+    var lines = ['……只许碰一下。', '手法尚可，勉强准你继续。', '哼，今日心情好，便不躲了。', '才不是喜欢你摸。……再一下。', '你若喜欢，便多留片刻。'];
+    showPetBubble('今日第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2800);
+    if (petData.count % 10 === 0) showToast('哼，今日已被你摸 ' + petData.count + ' 次。下不为例。');
   }
   function petFeed() {
     wakePet();
@@ -3108,20 +3109,20 @@
     petPop();
     petFish();
     petHearts(1);
-    showPetBubble('小鱼干，好吃。今天吃了 ' + petData.fed + ' 次。', 2400);
+    showPetBubble('小鱼干尚可。今日已献上 ' + petData.fed + ' 次，莫要贪多。', 2800);
   }
   function petChat() {
     wakePet();
-    var lines = ['喵。', '今天也慢慢来吧。', '窗外风很大，但屋里很暖。', '我一直在。', '要不要休息一会儿？'];
+    var lines = ['总算想起这里还有只猫了？', '夜色尚可。你若无事，便坐一会儿。', '我不介意陪你片刻。只是片刻。', '累了便歇。……我才没有担心你。', '窗外风大，屋里尚暖。你回来得正好。'];
     petPop();
     petHearts(1);
-    showPetBubble(lines[Math.floor(Math.random() * lines.length)], 2600);
+    showPetBubble(lines[Math.floor(Math.random() * lines.length)], 3000);
   }
   function petSleep() {
     pet.classList.add('sleeping');
     clearTimeout(petSleepTimer);
     petSleepTimer = setTimeout(function () { pet.classList.remove('sleeping'); }, 12000);
-    showPetBubble('我眯一会儿。', 2000);
+    showPetBubble('倦了。准你安静看着，不许吵。', 2400);
   }
   function closePetMenu() {
     petMenuOpen = false;
