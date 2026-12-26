@@ -97,6 +97,32 @@ window.CONTENT = {
     title: '自 定 义',
     folds: [
       {
+        icon: '⚙',
+        title: '桌宠与显示',
+        html: `
+        <div class="set-row">
+          <div class="set-tx"><b>显示桌宠</b><span>关掉后桌宠会隐藏，随时可以在这里重新打开。</span></div>
+          <input id="setPetShow" type="checkbox" checked aria-label="显示桌宠">
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>自动散步</b><span>待在首页、一段时间没有互动时，自己走一圈。</span></div>
+          <input id="setPetWalk" type="checkbox" checked aria-label="自动散步">
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>散步间隔</b><span>多久没有互动之后，自动走一圈。</span></div>
+          <select id="setPetIdle" aria-label="散步间隔">
+            <option value="60000">1 分钟</option>
+            <option value="120000">2 分钟</option>
+            <option value="300000">5 分钟</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>纯净模式</b><span>只留下房间背景，其他功能全部收起；轻触任意处返回。</span></div>
+          <button class="io-btn" id="btnPure" type="button">只看背景</button>
+        </div>
+        `
+      },
+      {
         icon: '✨',
         title: '让 AI 帮你改',
         html: `

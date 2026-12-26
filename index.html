@@ -1485,6 +1485,27 @@
   /* 旅途：真正全屏，失败时也用视口铺满兜底 */
   body.journey-fullscreen{overflow:hidden}
   body.journey-fullscreen #journey{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;z-index:9999;margin:0;border-radius:0;overflow:hidden}
+
+  /* 桌宠 / 纯净模式 / 设置 */
+  body.pet-hidden #desk-pet{display:none !important}
+  body.pure-mode #home > *:not(.bg){display:none !important}
+  body.pure-mode #home{background:#050403}
+  #pure-hint{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:10000;
+    transform:translateX(-50%);padding:8px 16px;border-radius:999px;
+    background:rgba(14,11,8,.62);border:1px solid rgba(255,236,200,.18);
+    color:rgba(255,242,220,.78);font-family:var(--zh);font-size:11px;letter-spacing:.12em;
+    opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap;
+  }
+  #pure-hint.on{opacity:1}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,236,200,.08)}
+  .set-row:last-child{border-bottom:0}
+  .set-row .set-tx{min-width:0}
+  .set-row .set-tx b{display:block;font-size:12.5px;font-weight:400;color:rgba(255,242,220,.88);letter-spacing:.04em}
+  .set-row .set-tx span{display:block;margin-top:3px;font-size:11px;line-height:1.7;color:rgba(255,242,220,.42)}
+  .set-row input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#d8b98b}
+  .set-row select{background:rgba(20,15,10,.65);color:rgba(255,242,220,.86);border:1px solid rgba(255,236,200,.18);border-radius:8px;padding:6px 8px;font-family:var(--zh);font-size:12px}
+  .set-row .io-btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1566,6 +1587,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 15.5A8 8 0 0 1 8.5 5a7 7 0 1 0 10.5 10.5z"></path></svg>
         睡一会儿
       </button>
+      <button type="button" role="menuitem" data-pet-act="hide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c5 0 8.7 4.3 10 7a12 12 0 0 1-2.7 3.8M6.1 6.7C4.4 7.9 3 9.6 2 12c1.3 2.7 5 7 10 7 1.8 0 3.4-.6 4.8-1.5"></path></svg>
+        隐藏桌宠
+      </button>
+      <button type="button" role="menuitem" data-pet-act="pure">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.4"></circle><path d="M21 15l-5-5L5 20"></path></svg>
+        只看背景
+      </button>
     </div>
     <div class="pet-zzz" id="petZzz"><span>z</span><span>z</span><span>Z</span></div>
     <div class="pet-art" id="petArt">
@@ -1605,6 +1634,8 @@
 </section>
 
 <!-- ══════════ 2. 展厅 ══════════ -->
+<div id="pure-hint">轻触任意处退出纯净模式</div>
+
 <section class="screen page" id="gallery">
   <div class="page-head"><div class="back" data-back>‹</div><div class="page-title">展 厅</div>
     <button class="add-btn" id="galleryAdd">＋ 上传</button></div>
@@ -1637,6 +1668,32 @@
 <section class="screen page" id="custom">
   <div class="page-head"><div class="back" data-back>‹</div><div class="page-title">自 定 义</div></div>
   <div class="faith">
+    <div class="fold">
+      <div class="fold-hd"><div class="ico">⚙</div><div class="tt">桌宠与显示</div><div class="ar">›</div></div>
+      <div class="fold-bd"><div class="inner">
+        <div class="set-row">
+          <div class="set-tx"><b>显示桌宠</b><span>关掉后桌宠会隐藏，随时可以在这里重新打开。</span></div>
+          <input id="setPetShow" type="checkbox" checked aria-label="显示桌宠">
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>自动散步</b><span>待在首页、一段时间没有互动时，自己走一圈。</span></div>
+          <input id="setPetWalk" type="checkbox" checked aria-label="自动散步">
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>散步间隔</b><span>多久没有互动之后，自动走一圈。</span></div>
+          <select id="setPetIdle" aria-label="散步间隔">
+            <option value="60000">1 分钟</option>
+            <option value="120000">2 分钟</option>
+            <option value="300000">5 分钟</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div class="set-tx"><b>纯净模式</b><span>只留下房间背景，其他功能全部收起；轻触任意处返回。</span></div>
+          <button class="io-btn" id="btnPure" type="button">只看背景</button>
+        </div>
+      </div></div>
+    </div>
+
 
     <div class="fold">
       <div class="fold-hd"><div class="ico">📦</div><div class="tt">打包带走 / 放回来</div><div class="ar">›</div></div>
@@ -3331,6 +3388,7 @@
   function schedulePetIdle(delay) {
     clearTimeout(petIdleTimer);
     petIdleTimer = setTimeout(function () {
+      if (petHidden || !petAutoWalk || pureMode) return;
       if (document.hidden || focusRunning || petMenuOpen || petDrag.active) { schedulePetIdle(15000); return; }
       if (!homeEl.classList.contains('on')) { schedulePetIdle(15000); return; }
       if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) { schedulePetIdle(15000); return; }
@@ -3340,6 +3398,7 @@
   }
   function startWalk() {
     resetPetIdle();
+    if (petHidden || pureMode) return;
     if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
     wakePet();
     closePetMenu();
@@ -3375,6 +3434,7 @@
   }
   function startJump() {
     resetPetIdle();
+    if (petHidden || pureMode) return;
     if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
     wakePet();
     closePetMenu();
@@ -3416,6 +3476,8 @@
     else if (act === 'walk') startWalk();
     else if (act === 'jump') startJump();
     else if (act === 'sleep') petSleep();
+    else if (act === 'hide') applyPetHidden(true);
+    else if (act === 'pure') enterPureMode();
   }
 
   petMenu.addEventListener('click', function (e) {
@@ -3497,6 +3559,90 @@
 
   // 偶尔自己散个步；专注、菜单打开或正在互动时不打扰
   // 连续 60 秒没有互动，才自己走一圈
+
+  /* ───────── 显示设置 / 纯净模式 ───────── */
+  var PET_SETTINGS_KEY = 'cat-home-pet-settings';
+  var petAutoWalk = true;
+  var pureMode = false;
+  var pureArmed = false;
+  var pureHintTimer = null;
+  var petHidden = false;
+  try {
+    var ps = JSON.parse(localStorage.getItem(PET_SETTINGS_KEY) || 'null');
+    if (ps && typeof ps === 'object') {
+      if (typeof ps.hidden === 'boolean') petHidden = ps.hidden;
+      if (typeof ps.autoWalk === 'boolean') petAutoWalk = ps.autoWalk;
+      if (typeof ps.idleMs === 'number' && ps.idleMs >= 5000) PET_IDLE_MS = ps.idleMs;
+    }
+  } catch (e) {}
+
+  function savePetSettings() {
+    try { localStorage.setItem(PET_SETTINGS_KEY, JSON.stringify({ hidden: petHidden, autoWalk: petAutoWalk, idleMs: PET_IDLE_MS })); } catch (e) {}
+  }
+  function syncPetSettings() {
+    var a = $('setPetShow'), b = $('setPetWalk'), c = $('setPetIdle');
+    if (a) a.checked = !petHidden;
+    if (b) b.checked = !!petAutoWalk;
+    if (c) c.value = String(PET_IDLE_MS);
+  }
+  function applyPetHidden(hidden) {
+    petHidden = !!hidden;
+    document.body.classList.toggle('pet-hidden', petHidden);
+    savePetSettings();
+    syncPetSettings();
+    if (petHidden) {
+      closePetMenu();
+      if (petBubble) petBubble.classList.remove('on');
+      clearTimeout(petIdleTimer);
+    } else {
+      resetPetIdle();
+    }
+  }
+  function showPureHint() {
+    var h = $('pure-hint');
+    if (!h) return;
+    h.classList.add('on');
+    clearTimeout(pureHintTimer);
+    pureHintTimer = setTimeout(function () { h.classList.remove('on'); }, 2400);
+  }
+  function enterPureMode() {
+    closePetMenu();
+    if (petBubble) petBubble.classList.remove('on');
+    if (typeof show === 'function') show('home');
+    pureMode = true;
+    pureArmed = false;
+    document.body.classList.add('pure-mode');
+    setTimeout(function () { pureArmed = true; }, 450);
+    showPureHint();
+  }
+  function exitPureMode() {
+    if (!pureMode) return;
+    pureMode = false;
+    pureArmed = false;
+    document.body.classList.remove('pure-mode');
+    var h = $('pure-hint');
+    if (h) h.classList.remove('on');
+    clearTimeout(pureHintTimer);
+    resetPetIdle();
+  }
+  document.addEventListener('click', function (e) {
+    if (pureMode && pureArmed) exitPureMode();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pureMode) exitPureMode();
+  });
+  function bindPetSettings() {
+    var a = $('setPetShow'), b = $('setPetWalk'), c = $('setPetIdle'), d = $('btnPure');
+    if (a) a.addEventListener('change', function () { applyPetHidden(!this.checked); });
+    if (b) b.addEventListener('change', function () { petAutoWalk = this.checked; savePetSettings(); resetPetIdle(); });
+    if (c) c.addEventListener('change', function () { PET_IDLE_MS = Number(this.value) || 60000; savePetSettings(); resetPetIdle(); });
+    if (d) d.addEventListener('click', function () { enterPureMode(); });
+    syncPetSettings();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindPetSettings, { once: true });
+  else bindPetSettings();
+  document.body.classList.toggle('pet-hidden', petHidden);
+  syncPetSettings();
   resetPetIdle();
 
   /* ───────── 小提示 ───────── */
