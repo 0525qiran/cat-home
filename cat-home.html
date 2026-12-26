@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1349,6 +1349,11 @@
   #desk-pet .pet-art{position:relative;width:100%}
   #desk-pet .pet-art{animation:petBreathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
   @keyframes petBreathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.012) translateY(-1px)}}
+  #desk-pet #petAction{display:none;width:100%;height:auto;pointer-events:none}
+  #desk-pet.acting{width:clamp(112px,25vw,156px)}
+  #desk-pet.acting #petArt{display:none}
+  #desk-pet.acting #petAction{display:block}
+  #desk-pet.walk-left #petAction{transform:scaleX(-1)}
   #desk-pet .pet-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .07s ease}
   #desk-pet.blinking #petEyesClosed,
   #desk-pet.happy #petEyesClosed,
@@ -1526,6 +1531,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg>
         说说话
       </button>
+      <button type="button" role="menuitem" data-pet-act="walk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l4-8 4 8M9 13h8M13 16l3-6 3 6"></path></svg>
+        散散步
+      </button>
+      <button type="button" role="menuitem" data-pet-act="jump">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+        跳一下
+      </button>
       <button type="button" role="menuitem" data-pet-act="sleep">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 15.5A8 8 0 0 1 8.5 5a7 7 0 1 0 10.5 10.5z"></path></svg>
         睡一会儿
@@ -1537,6 +1550,7 @@
       <img id="petEyesClosed" class="pet-layer pet-overlay" src="assets/pet/cat-eyes-closed.webp" alt="">
       <img id="petMouthOpen" class="pet-layer pet-overlay" src="assets/pet/cat-mouth-open.webp" alt="">
     </div>
+    <img id="petAction" class="pet-action" alt="">
   </div>
 
   <div class="brand">
@@ -3028,12 +3042,29 @@
   var pet = $('desk-pet');
   var petBubble = $('petBubble');
   var petMenu = $('petMenu');
+  var petAction = $('petAction');
   var homeEl = $('home');
   var petBubbleTimer = null;
   var petSleepTimer = null;
   var petTalkTimer = null;
   var petHappyTimer = null;
   var petMenuOpen = false;
+  var petWalking = false;
+  var petJumping = false;
+  var walkFrames = [
+    'assets/pet/cat-walk-1.webp',
+    'assets/pet/cat-walk-2.webp',
+    'assets/pet/cat-walk-3.webp',
+    'assets/pet/cat-walk-4.webp',
+    'assets/pet/cat-walk-5.webp'
+  ];
+  var jumpFrames = [
+    'assets/pet/cat-jump-1.webp',
+    'assets/pet/cat-jump-2.webp',
+    'assets/pet/cat-jump-3.webp'
+  ];
+  var sleepFrame = 'assets/pet/cat-sleep-1.webp';
+  walkFrames.concat(jumpFrames, [sleepFrame]).forEach(function (src) { var img = new Image(); img.src = src; });
   var petDrag = { active: false, moved: false, id: null, startX: 0, startY: 0, left: 0, top: 0 };
 
   function petClamp(left, top) {
@@ -3110,6 +3141,10 @@
     setTimeout(blinkLoop, 2800 + Math.random() * 2600);
   })();
   function wakePet() {
+    if (pet.classList.contains('sleeping')) {
+      pet.classList.remove('sleeping', 'acting');
+      petAction.removeAttribute('src');
+    }
     pet.classList.remove('sleeping');
     clearTimeout(petSleepTimer);
     petSleepTimer = null;
@@ -3144,12 +3179,18 @@
     showPetBubble(lines[Math.floor(Math.random() * lines.length)], 3200);
   }
   function petSleep() {
+    if (pet.classList.contains('acting')) return;
     clearTimeout(petTalkTimer);
     clearTimeout(petHappyTimer);
     pet.classList.remove('talking', 'happy');
     pet.classList.add('sleeping');
+    pet.classList.add('acting');
+    petAction.src = sleepFrame;
     clearTimeout(petSleepTimer);
-    petSleepTimer = setTimeout(function () { pet.classList.remove('sleeping'); }, 12000);
+    petSleepTimer = setTimeout(function () {
+      pet.classList.remove('sleeping', 'acting');
+      petAction.removeAttribute('src');
+    }, 12000);
     showPetBubble('困了……可以靠着我吗。', 2400);
   }
   function closePetMenu() {
@@ -3173,9 +3214,69 @@
     petMenu.classList.add('on');
     positionPetMenu();
   }
+  function startWalk() {
+    if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
+    wakePet();
+    closePetMenu();
+    petBubble.classList.remove('on');
+    clearTimeout(petTalkTimer);
+    clearTimeout(petHappyTimer);
+    pet.classList.remove('talking', 'happy', 'blinking');
+    var homeW = homeEl.clientWidth;
+    var current = pet.offsetLeft;
+    var dir = current > homeW * 0.55 ? -1 : 1;
+    pet.classList.add('acting');
+    pet.classList.toggle('walk-left', dir < 0);
+    petAction.src = walkFrames[0];
+    var pos = petClamp(current + dir * (82 + Math.random() * 54), pet.offsetTop);
+    petWalking = true;
+    pet.style.transition = 'left 3.2s linear, top 3.2s linear';
+    pet.style.left = pos.left + 'px';
+    pet.style.top = pos.top + 'px';
+    var fi = 0;
+    var walkInt = setInterval(function () {
+      fi = (fi + 1) % walkFrames.length;
+      petAction.src = walkFrames[fi];
+    }, 160);
+    setTimeout(function () {
+      clearInterval(walkInt);
+      petWalking = false;
+      pet.style.transition = '';
+      pet.classList.remove('acting', 'walk-left');
+      petAction.removeAttribute('src');
+      savePetPos();
+      showPetBubble('才、才不是想散步……只是刚好路过。', 2600);
+    }, 3300);
+  }
+  function startJump() {
+    if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
+    wakePet();
+    closePetMenu();
+    petBubble.classList.remove('on');
+    clearTimeout(petTalkTimer);
+    clearTimeout(petHappyTimer);
+    pet.classList.remove('talking', 'happy', 'blinking');
+    pet.classList.add('acting');
+    petJumping = true;
+    petAction.src = jumpFrames[0];
+    setTimeout(function () { if (petJumping) petAction.src = jumpFrames[1]; }, 150);
+    setTimeout(function () { if (petJumping) petAction.src = jumpFrames[2]; }, 300);
+    setTimeout(function () {
+      petJumping = false;
+      pet.classList.remove('acting');
+      petAction.removeAttribute('src');
+      showPetBubble('跳一下给你看……才不是想让你夸我。', 2800);
+    }, 820);
+  }
   function petTap() {
     if (!pet) return;
     if (petDrag.moved) { petDrag.moved = false; return; }
+    if (pet.classList.contains('sleeping')) {
+      wakePet();
+      showPetBubble('唔……醒了。', 1800);
+      return;
+    }
+    if (pet.classList.contains('acting')) return;
     if (petMenuOpen) closePetMenu(); else openPetMenu();
   }
   function doPetAction(act) {
@@ -3183,6 +3284,8 @@
     if (act === 'touch') petTouch();
     else if (act === 'feed') petFeed();
     else if (act === 'chat') petChat();
+    else if (act === 'walk') startWalk();
+    else if (act === 'jump') startJump();
     else if (act === 'sleep') petSleep();
   }
 
@@ -3199,6 +3302,7 @@
   pet.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest('.pet-menu')) return;
+    if (pet.classList.contains('acting')) return;
     var r = pet.getBoundingClientRect();
     var hr = homeEl.getBoundingClientRect();
     wakePet();
@@ -3260,6 +3364,14 @@
     pet.style.top = p.top + 'px';
     if (petMenuOpen) positionPetMenu();
   });
+
+  // 偶尔自己散个步；专注、菜单打开或正在互动时不打扰
+  setInterval(function () {
+    if (document.hidden || focusRunning || petMenuOpen || petDrag.active) return;
+    if (!homeEl.classList.contains('on')) return;
+    if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) return;
+    startWalk();
+  }, 28000);
 
   /* ───────── 小提示 ───────── */
   var toastTimer = null;
