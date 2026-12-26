@@ -1626,9 +1626,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.4"></circle><path d="M21 15l-5-5L5 20"></path></svg>
         只看背景
       </button>
-      <button type="button" role="menuitem" data-pet-act="help">
+      <button type="button" role="menuitem" data-pet-act="tour">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9.2a2.5 2.5 0 1 1 4.4 1.7c-.9.7-1.6 1.1-1.6 2.2"></path><circle cx="12" cy="16.8" r=".8" fill="currentColor" stroke="none"></circle></svg>
-        它能做什么
+        带我逛逛
       </button>
     </div>
     <div class="pet-zzz" id="petZzz"><span>z</span><span>z</span><span>Z</span></div>
@@ -3289,6 +3289,21 @@
   var petMenu = $('petMenu');
   var petAction = $('petAction');
   var petHelp = $('petHelp');
+  var petTourActive = false;
+  var petTourIndex = 0;
+  var petTourTimer = null;
+  var petTourLines = [
+    '嗨，我是这儿的小猫。轻触我可以听下一句；不想听也没关系，我会自己说完。',
+    '左上角是时间、未来计划，还有专注计时。开始专注以后，我会安静陪着你。',
+    '右下角有六个入口：仓库放书签，展厅放照片，未来写想做的事，日记写每天。',
+    '旅途是一条会一直走的路。点空白处往前走；点照片能放大；到最后一站先停住，再轻触一次才算收尾。',
+    '在日记或展厅里点「＋ 旅途」做标记；再到旅途右上角「编辑」，点「确认存入旅途」，就会按时间排进去。',
+    '点我会打开菜单：摸摸头、小鱼干、说说话、散散步、跳一下、睡一会儿。按住我可以拖动位置。',
+    '菜单里还能「隐藏桌宠」或「只看背景」。只看背景时，轻触任意处或按 Esc 回来。',
+    '自定义 → 桌宠与显示：可以改我的显示、自动散步和散步间隔；那里也放了打包备份。',
+    '要接手这个网站、或者让 AI 帮你改，去 自定义 → 接手这个网站；步骤和文档都在里面。',
+    '好了，去逛一逛吧。我就在这儿。'
+  ];
   var homeEl = $('home');
   var petBubbleTimer = null;
   var petSleepTimer = null;
@@ -3485,7 +3500,7 @@
   function schedulePetIdle(delay) {
     clearTimeout(petIdleTimer);
     petIdleTimer = setTimeout(function () {
-      if (petHidden || !petAutoWalk || pureMode) return;
+      if (petHidden || !petAutoWalk || pureMode || petTourActive) return;
       if (document.hidden || focusRunning || petMenuOpen || petDrag.active) { schedulePetIdle(15000); return; }
       if (!homeEl.classList.contains('on')) { schedulePetIdle(15000); return; }
       if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) { schedulePetIdle(15000); return; }
@@ -3495,7 +3510,7 @@
   }
   function startWalk() {
     resetPetIdle();
-    if (petHidden || pureMode) return;
+    if (petHidden || pureMode || petTourActive) return;
     if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
     wakePet();
     closePetMenu();
@@ -3552,9 +3567,39 @@
       showPetBubble('活动一下。', 2800);
     }, 820);
   }
+  function showPetTourStep() {
+    if (!petTourActive) return;
+    clearTimeout(petTourTimer);
+    showPetBubble(petTourLines[petTourIndex], 7000);
+    petTalk(1700);
+    petTourTimer = setTimeout(nextPetTourStep, 7000);
+  }
+  function nextPetTourStep() {
+    if (!petTourActive) return;
+    clearTimeout(petTourTimer);
+    petTourIndex++;
+    if (petTourIndex >= petTourLines.length) {
+      petTourActive = false;
+      petTourTimer = null;
+      resetPetIdle();
+      return;
+    }
+    showPetTourStep();
+  }
+  function startPetTour() {
+    wakePet();
+    closePetMenu();
+    closePetHelp();
+    clearTimeout(petTourTimer);
+    petTourActive = true;
+    petTourIndex = 0;
+    resetPetIdle();
+    showPetTourStep();
+  }
   function petTap() {
     if (!pet) return;
     if (petDrag.moved) { petDrag.moved = false; return; }
+    if (petTourActive) { nextPetTourStep(); return; }
     if (pet.classList.contains('sleeping')) {
       wakePet();
       showPetBubble('醒了。', 1800);
@@ -3575,7 +3620,7 @@
     else if (act === 'sleep') petSleep();
     else if (act === 'hide') applyPetHidden(true);
     else if (act === 'pure') enterPureMode();
-    else if (act === 'help') openPetHelp();
+    else if (act === 'tour') startPetTour();
   }
 
   petMenu.addEventListener('click', function (e) {
