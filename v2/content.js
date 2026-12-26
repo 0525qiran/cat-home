@@ -160,8 +160,9 @@ window.CONTENT = {
         icon: '💾',
         title: '打包带走 / 放回来',
         html: `
-          <p>你的日记、未来、书签、照片，都存在这台手机的这个浏览器里。</p>
-          <p>换手机、换浏览器、清理缓存，这些会消失。所以——<b>偶尔打包一次</b>。</p>
+          <p>这里会把当前房间的日记、未来、书签、展厅图片、旅途、待确认标记，以及桌宠设置，打包成一个 JSON 备份文件。</p>
+          <p>换手机、换浏览器、清理缓存、换后端之前，先备份一次。导入会覆盖当前房间的普通数据、旅途和桌宠设置。</p>
+          <p>房间码决定日记/未来/展厅/书签；旅途和桌宠设置独立保存。</p>
           <div class="io-row">
             <button class="io-btn" id="btnExport"><span>⬇</span> 打包带走</button>
             <button class="io-btn" id="btnImport"><span>⬆</span> 放回来</button>
@@ -175,7 +176,7 @@ window.CONTENT = {
         html: `
           <p>现在这个页面挂在我的账号下。如果你想让它永远属于你，可以搬到自己的 GitHub。</p>
 
-          <div class="step"><div class="no">1</div><div class="tx">在首页点「<b>打包带走</b>」，下载一个 zip，里面是你的日记、照片、书签。</div></div>
+          <div class="step"><div class="no">1</div><div class="tx">在首页点「<b>打包带走</b>」，下载一个 JSON 备份文件，里面是你的日记、照片、书签、旅途和桌宠设置。</div></div>
           <div class="step"><div class="no">2</div><div class="tx">去 <b>github.com</b> 注册一个账号（如果还没有）。</div></div>
           <div class="step"><div class="no">3</div><div class="tx">新建仓库，名字随便，比如 <code>cat-home</code>。</div></div>
           <div class="step"><div class="no">4</div><div class="tx">把网站文件传上去（网页上可以直接拖拽）。</div></div>

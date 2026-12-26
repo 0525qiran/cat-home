@@ -2590,10 +2590,13 @@
 
 
     // ---- 用委托，因为按钮是动态生成的 ----
+    const BACKUP_SETTING_KEYS = ['cat-home-pet-settings', 'cat-home-pet', 'cat-home-pet-pos', 'cat-home-clock'];
+
     document.addEventListener('click', async (e) => {
       const t = e.target.closest('#btnExport, #btnImport');
       if (!t) return;
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
 
       const noteEl = document.getElementById('ioNote');
       const say = (txt) => { if (noteEl) noteEl.textContent = txt; };
@@ -2602,27 +2605,45 @@
         say('正在打包……');
         try {
           const data = {
-            v: 1, app: 'cat-home', at: Date.now(),
+            v: 2,
+            app: 'cat-home',
+            at: Date.now(),
+            room: CLOUD.getRoom(),
             diary: await dbAll('diary'),
             future: await dbAll('future'),
             books: await dbAll('books'),
-            gallery: []
+            gallery: [],
+            journey: null,
+            settings: {}
           };
           const gal = await dbAll('gallery');
           for (const g of gal) {
+            let b64 = g.data || '';
+            if (!b64 && g.blob) {
+              try { b64 = await blobToB64(g.blob); } catch (err) {}
+            }
             data.gallery.push({
               cap: g.cap || '',
               createdAt: g.createdAt || Date.now(),
-              type: (g.blob && g.blob.type) || 'image/jpeg',
-              data: await blobToB64(g.blob)
+              type: g.type || (g.blob && g.blob.type) || 'image/jpeg',
+              data: b64
             });
+          }
+          if (window.JOURNEY_STORE) {
+            try { data.journey = await JOURNEY_STORE.load(true); } catch (err) {}
+          }
+          for (const k of BACKUP_SETTING_KEYS) {
+            try {
+              const v = localStorage.getItem(k);
+              if (v !== null) data.settings[k] = v;
+            } catch (err) {}
           }
           const text = JSON.stringify(data);
           download(new Blob([text], { type: 'application/json' }),
-                   'cat-home-' + stamp() + '.json');
-          say('打包好了，' + (text.length/1024).toFixed(1) + ' KB，在手机的"下载"里。');
+                   'cat-home-backup-' + stamp() + '.json');
+          say('备份好了：' + (text.length / 1024).toFixed(1) + ' KB，在下载里。');
         } catch (err) {
-          say('打包失败：' + err.message);
+          say('打包失败：' + (err.message || err));
         }
       }
 
@@ -2633,33 +2654,47 @@
         inp.onchange = async () => {
           const f = inp.files && inp.files[0];
           if (!f) return;
-          say('正在读……');
           try {
             const d = JSON.parse(await f.text());
             if (!d || d.app !== 'cat-home') { say('这不是猫窝的备份文件。'); return; }
+            const ok = window.confirm('导入会覆盖当前房间的日记、未来、书签、展厅，并覆盖旅途和桌宠设置。确定继续吗？');
+            if (!ok) return;
+            say('正在恢复……');
             let n = 0;
             for (const store of ['diary', 'future', 'gallery', 'books']) {
               const old = await dbAll(store);
               for (const o of old) await dbDel(store, o.id);
             }
-            for (const it of (d.diary || [])) { delete it.id; await dbAdd('diary', it); n++; }
-            for (const it of (d.future || [])) { delete it.id; await dbAdd('future', it); n++; }
-            for (const it of (d.books || [])) { delete it.id; await dbAdd('books', it); n++; }
+            for (const it of (d.diary || [])) { delete it.id; delete it.room; await dbAdd('diary', it); n++; }
+            for (const it of (d.future || [])) { delete it.id; delete it.room; await dbAdd('future', it); n++; }
+            for (const it of (d.books || [])) { delete it.id; delete it.room; await dbAdd('books', it); n++; }
             for (const g of (d.gallery || [])) {
+              if (!g.data) continue;
               await dbAdd('gallery', {
-                blob: b64ToBlob(g.data, g.type),
+                data: g.data,
+                type: g.type || 'image/jpeg',
                 cap: g.cap || '',
                 createdAt: g.createdAt || Date.now()
               });
               n++;
             }
-            if (typeof renderDiary === 'function') renderDiary();
-            if (typeof renderFuture === 'function') renderFuture();
-            if (typeof renderGallery === 'function') renderGallery();
-            if (typeof renderWarehouse === 'function') renderWarehouse();
-            say('放进来了 ' + n + ' 条。');
+            if (Object.prototype.hasOwnProperty.call(d, 'journey') && window.JOURNEY_STORE) {
+              await JOURNEY_STORE.save({
+                stops: (d.journey && Array.isArray(d.journey.stops)) ? d.journey.stops : [],
+                marks: (d.journey && Array.isArray(d.journey.marks)) ? d.journey.marks : []
+              });
+            }
+            if (d.settings && typeof d.settings === 'object') {
+              for (const k of BACKUP_SETTING_KEYS) {
+                if (typeof d.settings[k] === 'string') {
+                  try { localStorage.setItem(k, d.settings[k]); } catch (err) {}
+                }
+              }
+            }
+            say('恢复好了 ' + n + ' 条，正在刷新……');
+            setTimeout(() => location.reload(), 500);
           } catch (err) {
-            say('读取失败：' + err.message);
+            say('恢复失败：' + (err.message || err));
           }
         };
         inp.click();
