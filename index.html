@@ -1336,7 +1336,7 @@
 
   /* ── 猫桌宠 ── */
   #desk-pet{
-    position:absolute;left:6%;top:62%;z-index:10;
+    position:absolute;left:6%;top:56%;z-index:10;
     width:clamp(58px,13vw,96px);
     cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
     transition:left 3.2s linear,top 3.2s linear;
@@ -1346,6 +1346,14 @@
   #desk-pet img{display:block;width:100%;height:auto;pointer-events:none;transition:transform .25s ease}
   #desk-pet:hover img{transform:translateY(-2px)}
   #desk-pet:focus-visible{outline:1px solid rgba(255,226,180,.55);outline-offset:5px;border-radius:10px}
+  #desk-pet .pet-art{position:relative;width:100%}
+  #desk-pet .pet-art{animation:petBreathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes petBreathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.012) translateY(-1px)}}
+  #desk-pet .pet-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .07s ease}
+  #desk-pet.blinking #petEyesClosed,
+  #desk-pet.happy #petEyesClosed,
+  #desk-pet.sleeping #petEyesClosed{opacity:1}
+  #desk-pet.talking #petMouthOpen{opacity:1}
   .pet-bubble{
     position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;
     width:max-content;
@@ -1423,10 +1431,10 @@
   @keyframes petZzz{0%,100%{transform:translateY(2px);opacity:.25}50%{transform:translateY(-4px);opacity:.85}}
 
   @media (min-width:768px){
-    #desk-pet{left:5%;top:64%;width:92px}
+    #desk-pet{left:5%;top:58%;width:118px}
   }
   @media (max-width:359px){
-    #desk-pet{width:56px;top:60%}
+    #desk-pet{width:76px;top:54%}
     .pet-bubble{font-size:10px;max-width:56vw}
   }
 
@@ -1508,23 +1516,27 @@
     <div class="pet-menu" id="petMenu" role="menu" aria-label="和猫互动">
       <button type="button" role="menuitem" data-pet-act="touch">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="9.2" rx="2.1" ry="2.8" transform="rotate(-22 6.2 9.2)"></ellipse><ellipse cx="10.1" cy="5.5" rx="2" ry="2.7"></ellipse><ellipse cx="14.1" cy="5.5" rx="2" ry="2.7"></ellipse><ellipse cx="18" cy="9.2" rx="2.1" ry="2.8" transform="rotate(22 18 9.2)"></ellipse><path d="M12 10.2c-2.3 0-4.4 1.4-4.4 3.5 0 1.7 1.5 2.6 2.9 2.6 1 0 1.1.5 1.5.5s.5-.5 1.5-.5c1.4 0 2.9-.9 2.9-2.6 0-2.1-2.1-3.5-4.4-3.5z"></path></svg>
-        轻抚
+        摸摸头
       </button>
       <button type="button" role="menuitem" data-pet-act="feed">
         <svg viewBox="0 0 32 20" fill="#e8b76e" aria-hidden="true"><path d="M2 10 Q10 2 20 10 Q10 18 2 10Z"></path><path d="M20 10 L30 4 V16 Z"></path></svg>
-        献上小鱼干
+        小鱼干
       </button>
       <button type="button" role="menuitem" data-pet-act="chat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg>
-        说会儿话
+        说说话
       </button>
       <button type="button" role="menuitem" data-pet-act="sleep">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 15.5A8 8 0 0 1 8.5 5a7 7 0 1 0 10.5 10.5z"></path></svg>
-        小憩片刻
+        睡一会儿
       </button>
     </div>
     <div class="pet-zzz" id="petZzz"><span>z</span><span>z</span><span>Z</span></div>
-    <img id="petImg" src="assets/cat-look.png" alt="">
+    <div class="pet-art" id="petArt">
+      <img id="petBase" class="pet-layer" src="assets/pet/cat-base.webp" alt="">
+      <img id="petEyesClosed" class="pet-layer pet-overlay" src="assets/pet/cat-eyes-closed.webp" alt="">
+      <img id="petMouthOpen" class="pet-layer pet-overlay" src="assets/pet/cat-mouth-open.webp" alt="">
+    </div>
   </div>
 
   <div class="brand">
@@ -2973,7 +2985,7 @@
     } else {
       if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
       focusRunning = true;
-      showPetBubble('专心些。我……陪你一会儿。', 2400);
+      showPetBubble('要专心哦。我、我会安静陪着你的。', 2600);
       focusTimer = setInterval(function () {
         focusLeft--;
         if (focusLeft <= 0) {
@@ -2981,8 +2993,8 @@
           focusRunning = false;
           clearInterval(focusTimer);
           focusTimer = null;
-          showToast('专注结束。歇一歇，不算偷懒。');
-          showPetBubble('还算认真。准你歇一歇。', 2600);
+          showToast('专注结束啦。歇一歇，才不算偷懒呢。');
+          showPetBubble('做完啦？好厉害……才没有夸你。', 2800);
         }
         renderFocus();
       }, 1000);
@@ -3000,7 +3012,7 @@
   $('focusReset').addEventListener('click', function (e) { e.stopPropagation(); resetFocus(); });
   renderFocus();
 
-  /* ───────── 金色线稿桌宠：点击菜单 / 拖动 / 打盹 / 偶尔散步 ───────── */
+  /* ───────── 分层写实桌宠：表情叠层 / 点击菜单 / 拖动 / 打盹 ───────── */
   var PET_KEY = 'cat-home-pet';
   var PET_POS_KEY = 'cat-home-pet-pos';
   var today = new Date().toDateString();
@@ -3014,24 +3026,19 @@
   } catch (e) {}
 
   var pet = $('desk-pet');
-  var petImg = $('petImg');
   var petBubble = $('petBubble');
   var petMenu = $('petMenu');
-  var petZzz = $('petZzz');
   var homeEl = $('home');
-  var petSit = 'assets/cat-look.png'; // 默认用侧身抬头的姿态，不再用背对
-  var petLook = 'assets/cat-look.png';
-  var petWalk = ['assets/cat-walk-1.png','assets/cat-walk-2.png','assets/cat-walk-3.png','assets/cat-walk-4.png'];
   var petBubbleTimer = null;
-  var petWalkTimer = null;
   var petSleepTimer = null;
-  var petWalking = false;
+  var petTalkTimer = null;
+  var petHappyTimer = null;
   var petMenuOpen = false;
   var petDrag = { active: false, moved: false, id: null, startX: 0, startY: 0, left: 0, top: 0 };
 
   function petClamp(left, top) {
-    var w = pet.offsetWidth || 70;
-    var h = pet.offsetHeight || 70;
+    var w = pet.offsetWidth || 84;
+    var h = pet.offsetHeight || 110;
     var maxX = (homeEl ? homeEl.clientWidth : innerWidth) - w - 8;
     var maxY = (homeEl ? homeEl.clientHeight : innerHeight) - h - 100;
     return {
@@ -3056,12 +3063,8 @@
     var viewX = Math.max(8, Math.min(maxX, wantX));
     petBubble.style.left = (viewX - pr.left) + 'px';
     petBubble.style.setProperty('--arrow-x', Math.max(14, Math.min(bw - 14, pr.left + pr.width / 2 - viewX)) + 'px');
-    if (!petWalking) petImg.src = petLook;
     clearTimeout(petBubbleTimer);
-    petBubbleTimer = setTimeout(function () {
-      petBubble.classList.remove('on');
-      if (!petWalking) petImg.src = petSit;
-    }, ms || 2400);
+    petBubbleTimer = setTimeout(function () { petBubble.classList.remove('on'); }, ms || 2600);
   }
   function petHearts(n) {
     for (var i = 0; i < (n || 1); i++) {
@@ -3087,6 +3090,25 @@
     void pet.offsetWidth;
     pet.classList.add('pop');
   }
+  function petTalk(ms) {
+    clearTimeout(petTalkTimer);
+    pet.classList.add('talking');
+    petTalkTimer = setTimeout(function () { pet.classList.remove('talking'); }, ms || 900);
+  }
+  function petHappy(ms) {
+    clearTimeout(petHappyTimer);
+    pet.classList.add('happy');
+    petHappyTimer = setTimeout(function () { pet.classList.remove('happy'); }, ms || 1400);
+  }
+  function petBlink() {
+    if (pet.classList.contains('sleeping') || pet.classList.contains('happy')) return;
+    pet.classList.add('blinking');
+    setTimeout(function () { pet.classList.remove('blinking'); }, 140);
+  }
+  (function blinkLoop() {
+    if (!document.hidden) petBlink();
+    setTimeout(blinkLoop, 2800 + Math.random() * 2600);
+  })();
   function wakePet() {
     pet.classList.remove('sleeping');
     clearTimeout(petSleepTimer);
@@ -3097,32 +3119,38 @@
     petData.count++;
     savePetData();
     petPop();
+    petHappy(1500);
+    petTalk(750);
     petHearts(petData.count % 10 === 0 ? 4 : 2);
-    var lines = ['……只许碰一下。', '手法尚可，勉强准你继续。', '哼，今日心情好，便不躲了。', '才不是喜欢你摸。……再一下。', '你若喜欢，便多留片刻。'];
-    showPetBubble('今日第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 2800);
-    if (petData.count % 10 === 0) showToast('哼，今日已被你摸 ' + petData.count + ' 次。下不为例。');
+    var lines = ['唔……再摸一下下，也可以啦。', '才、才不是喜欢被摸……只是不讨厌。', '呼噜……你的手暖暖的。', '别、别停啦。', '今天也……准你摸一会儿。'];
+    showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 3000);
+    if (petData.count % 10 === 0) showToast('哼……被摸了 ' + petData.count + ' 次。才、才没有很开心。');
   }
   function petFeed() {
     wakePet();
     petData.fed = (petData.fed || 0) + 1;
     savePetData();
     petPop();
+    petTalk(1100);
     petFish();
     petHearts(1);
-    showPetBubble('小鱼干尚可。今日已献上 ' + petData.fed + ' 次，莫要贪多。', 2800);
+    showPetBubble('小鱼干……喜欢。只是喜欢小鱼干哦。今日第 ' + petData.fed + ' 条。', 3000);
   }
   function petChat() {
     wakePet();
-    var lines = ['总算想起这里还有只猫了？', '夜色尚可。你若无事，便坐一会儿。', '我不介意陪你片刻。只是片刻。', '累了便歇。……我才没有担心你。', '窗外风大，屋里尚暖。你回来得正好。'];
-    petPop();
+    petTalk(1000);
     petHearts(1);
-    showPetBubble(lines[Math.floor(Math.random() * lines.length)], 3000);
+    var lines = ['你回来啦……我才没有一直在等。', '今天也辛苦了。要、要一起休息一下吗？', '外面风好大……你靠近一点也可以。', '呜……不要一直盯着看啦。', '如果无聊的话，我可以陪你一会儿……只是一会儿。'];
+    showPetBubble(lines[Math.floor(Math.random() * lines.length)], 3200);
   }
   function petSleep() {
+    clearTimeout(petTalkTimer);
+    clearTimeout(petHappyTimer);
+    pet.classList.remove('talking', 'happy');
     pet.classList.add('sleeping');
     clearTimeout(petSleepTimer);
     petSleepTimer = setTimeout(function () { pet.classList.remove('sleeping'); }, 12000);
-    showPetBubble('倦了。准你安静看着，不许吵。', 2400);
+    showPetBubble('困了……可以靠着我吗。', 2400);
   }
   function closePetMenu() {
     petMenuOpen = false;
@@ -3232,37 +3260,6 @@
     pet.style.top = p.top + 'px';
     if (petMenuOpen) positionPetMenu();
   });
-
-  // 偶尔自己走两步；专注时坐在旁边，不打扰
-  function petWalkStep() {
-    if (!pet || petDrag.active || focusRunning || document.hidden || petMenuOpen || pet.classList.contains('sleeping')) return;
-    var homeW = homeEl.clientWidth;
-    var current = pet.offsetLeft;
-    var dir = current > homeW * 0.62 ? -1 : current < homeW * 0.2 ? 1 : (Math.random() < 0.5 ? -1 : 1);
-    var dist = 36 + Math.random() * 64;
-    var pos = petClamp(current + dir * dist, pet.offsetTop);
-    if (Math.abs(pos.left - current) < 8) return;
-    petWalking = true;
-    var fi = 0;
-    petImg.src = petWalk[fi];
-    pet.style.transition = 'left 3.2s linear, top 3.2s linear';
-    pet.style.left = pos.left + 'px';
-    pet.style.top = pos.top + 'px';
-    var walkFrames = setInterval(function () {
-      if (!petWalking) return;
-      fi = (fi + 1) % petWalk.length;
-      petImg.src = petWalk[fi];
-    }, 170);
-    clearTimeout(petWalkTimer);
-    petWalkTimer = setTimeout(function () {
-      clearInterval(walkFrames);
-      petWalking = false;
-      if (!focusRunning) petImg.src = petSit;
-      pet.style.transition = '';
-      savePetPos();
-    }, 3300);
-  }
-  setInterval(petWalkStep, 26000);
 
   /* ───────── 小提示 ───────── */
   var toastTimer = null;
