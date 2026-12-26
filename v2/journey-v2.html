@@ -54,7 +54,7 @@
     color:rgba(215,225,250,.62) }
   .card .thumb{ margin-top:13px; border-radius:9px; overflow:hidden;
     border:1px solid rgba(200,215,255,.12) }
-  .card .thumb img{ width:100%; display:block; pointer-events:auto; cursor:zoom-in; }
+  .card .thumb img{ width:100%; display:block; pointer-events:none; cursor:zoom-in; }
 
   /* 手机：照片不会被卡片/屏幕裁掉；卡片过高时可在卡片内滚动 */
   @media (max-width:767px){
@@ -298,6 +298,7 @@
   let arrived = true;       // 是否停在节点上
   let finished = false;
   let atEnd = false;
+  let suppressPhotoUntil = 0;
 
   function flowY(x) {
     // 轻微起伏，不要太规则
@@ -321,7 +322,7 @@
     flowCtx.clearRect(0, 0, W, H);
 
     const headX = progress * (W * 1.02);   // 光流的头部到了哪
-    const tailX = Math.max(0, headX - W * 0.62);  // 尾巴拖多远
+    const tailX = Math.max(0, headX - W * 1.25);  // 尾巴拖得更长
 
     // 主光带
     flowCtx.save();
@@ -399,11 +400,13 @@
         thumbImg.addEventListener('click', function (e) {
           e.stopPropagation();
           e.preventDefault();
+          if (Date.now() < suppressPhotoUntil) return;
           openLightbox(s.img);
         });
         thumbImg.addEventListener('touchend', function (e) {
           e.preventDefault();
           e.stopPropagation();
+          if (Date.now() < suppressPhotoUntil) return;
           openLightbox(s.img);
         }, { passive: false });
       }
@@ -433,6 +436,8 @@
       // 只有最新那张是实的，旧的退到很淡
       el.style.opacity = (finished || !shown) ? '0' : (i === active ? '1' : '0');
       el.style.pointerEvents = 'none';
+      const thumbImg = el.querySelector('.thumb img');
+      if (thumbImg) thumbImg.style.pointerEvents = (!finished && i === active) ? 'auto' : 'none';
     });
   }
 
@@ -518,6 +523,7 @@
     if (tip) tip.style.opacity = '0';
   }
   function goNext() {
+    suppressPhotoUntil = Date.now() + 500;
     if (atEnd) { showEnd(); return; }
     if (!arrived) return;          // 还在路上，不接受新指令
     if (finished) return;
@@ -528,8 +534,12 @@
     arrived = false;
   }
 
-  stage.addEventListener('click', goNext);
+  stage.addEventListener('click', function (e) {
+    if (e.target.closest('#journey-edit, #replay, .thumb img')) return;
+    goNext();
+  });
   stage.addEventListener('touchend', function (e) {
+    if (e.target.closest('#journey-edit, #replay, .thumb img')) return;
     // 防止和 click 重复触发
     if (e.cancelable) e.preventDefault();
     goNext();
@@ -555,6 +565,10 @@
     replayEl.classList.remove('on');
     cardsEl.querySelectorAll('.card').forEach(c => c.classList.remove('in'));
     last = 0;
+    if (tip) {
+      tip.textContent = (JN.tip || '轻 触 继 续');
+      tip.style.opacity = '1';
+    }
   });
 
   // 终点文案
