@@ -1206,6 +1206,153 @@
     -webkit-backdrop-filter:blur(28px) saturate(1.3);
     box-shadow:0 -20px 60px rgba(0,0,0,.5);
   }
+
+  /* ══════════════════════════════════════
+     首页小组件：玻璃时钟 / 未来计划 / 专注 / 摸猫
+     ══════════════════════════════════════ */
+  #home-widgets{
+    position:absolute;z-index:8;
+    left:16px;top:calc(env(safe-area-inset-top,0px) + 16px);
+    width:min(62vw,260px);
+    display:flex;flex-direction:column;gap:9px;
+    pointer-events:none;
+  }
+  .hw{
+    position:relative;display:block;width:100%;
+    pointer-events:auto;cursor:pointer;overflow:hidden;
+    color:rgba(255,244,226,.9);font-family:var(--zh);text-align:left;
+    border:1px solid rgba(255,226,180,.2);border-radius:16px;
+    background:linear-gradient(150deg,rgba(30,23,17,.66),rgba(14,11,9,.38));
+    box-shadow:0 14px 38px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,245,225,.1);
+    backdrop-filter:blur(18px) saturate(1.12);
+    -webkit-backdrop-filter:blur(18px) saturate(1.12);
+    transition:transform .28s cubic-bezier(.2,.8,.3,1),background .28s ease,border-color .28s ease;
+    -webkit-appearance:none;appearance:none;
+  }
+  .hw::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,0) 32%);
+  }
+  .hw:hover{background:linear-gradient(150deg,rgba(42,32,23,.72),rgba(17,13,10,.42));border-color:rgba(255,226,180,.36)}
+  .hw:active{transform:scale(.985)}
+  .hw:focus-visible{outline:1px solid rgba(255,226,180,.6);outline-offset:3px}
+  .hw-eyebrow{
+    display:flex;align-items:center;gap:6px;
+    font-size:9px;line-height:1.2;letter-spacing:.28em;text-indent:.28em;
+    color:rgba(255,226,180,.55);
+  }
+  .hw-dot{
+    width:4px;height:4px;border-radius:50%;background:#edc88f;
+    box-shadow:0 0 11px rgba(255,205,135,.85);
+    animation:hwDot 2.8s ease-in-out infinite;
+  }
+  @keyframes hwDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+  .hw-clock{padding:13px 15px 12px}
+  .hw-time{
+    display:flex;align-items:baseline;gap:4px;margin-top:5px;
+    font-family:var(--serif);line-height:1;color:#fff3df;
+    text-shadow:0 2px 22px rgba(0,0,0,.35);
+  }
+  #clockMain{font-size:34px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  #clockSec{font-size:13px;letter-spacing:.04em;color:rgba(255,232,200,.45);font-variant-numeric:tabular-nums}
+  .hw-date{
+    display:block;margin-top:6px;
+    font-size:11px;line-height:1.4;letter-spacing:.1em;
+    color:rgba(255,240,216,.64);
+  }
+  .hw-greet{
+    display:block;margin-top:4px;
+    font-size:11px;line-height:1.55;letter-spacing:.04em;
+    color:rgba(255,236,210,.46);
+  }
+
+  .hw-plan{padding:13px 15px 12px}
+  .hw-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hw-count{
+    font-family:var(--serif);font-size:13px;letter-spacing:.1em;
+    color:rgba(255,226,180,.6);white-space:nowrap;
+  }
+  .hw-plan-text{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden;margin-top:8px;min-height:2.3em;
+    font-size:13px;line-height:1.8;letter-spacing:.02em;
+    color:rgba(255,244,226,.88);
+  }
+  .hw-plan-foot{
+    display:flex;align-items:center;gap:8px;margin-top:8px;
+    font-size:9px;letter-spacing:.18em;color:rgba(255,226,180,.38);
+  }
+  .hw-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,226,180,.3),rgba(255,226,180,0))}
+
+  .hw-minis{display:flex;gap:8px;pointer-events:auto}
+  .hw-mini{
+    flex:1;min-width:0;min-height:35px;display:flex;align-items:center;justify-content:center;
+    gap:6px;padding:0 9px;border-radius:13px;pointer-events:auto;cursor:pointer;
+    border:1px solid rgba(255,226,180,.18);
+    background:linear-gradient(150deg,rgba(28,22,17,.62),rgba(13,10,8,.36));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    color:rgba(255,240,216,.76);font-family:var(--zh);
+    box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,245,225,.07);
+    transition:background .25s ease,border-color .25s ease,transform .2s ease;
+    -webkit-appearance:none;appearance:none;
+  }
+  .hw-mini:hover{background:rgba(42,32,23,.72);border-color:rgba(255,226,180,.36)}
+  .hw-mini:active{transform:scale(.96)}
+  .hw-mini svg{width:13px;height:13px;flex:0 0 auto;opacity:.7}
+  .hw-mini-label{font-size:9.5px;letter-spacing:.12em;white-space:nowrap;color:rgba(255,226,180,.55)}
+  .hw-mini-num{font-family:var(--serif);font-size:15px;line-height:1;letter-spacing:.03em;white-space:nowrap;color:rgba(255,244,226,.9);font-variant-numeric:tabular-nums}
+
+  .hw-focus{display:flex;align-items:stretch;padding:0;gap:0}
+  .hw-focus-main{
+    flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:0 6px;border:0;background:transparent;color:inherit;font-family:inherit;
+    cursor:pointer;-webkit-appearance:none;appearance:none;
+  }
+  .hw-focus-main.running{color:#ffe9c2}
+  .hw-focus-main.running svg{opacity:1;color:#ffdb9e}
+  .hw-focus-reset{
+    flex:0 0 27px;width:27px;border:0;border-left:1px solid rgba(255,226,180,.13);
+    background:transparent;color:rgba(255,226,180,.42);font-size:14px;line-height:1;
+    cursor:pointer;-webkit-appearance:none;appearance:none;
+  }
+  .hw-focus-reset:hover{color:#ffe9c2;background:rgba(255,226,180,.06)}
+  .hw-focus-main:focus-visible,.hw-focus-reset:focus-visible,.hw-mini:focus-visible{outline:1px solid rgba(255,226,180,.55);outline-offset:2px}
+  .hw-pet.pop{animation:hwPop .32s ease}
+  @keyframes hwPop{0%{transform:scale(1)}35%{transform:scale(1.1) rotate(-2deg)}100%{transform:scale(1)}}
+
+  #home-toast{
+    position:absolute;left:50%;bottom:23%;z-index:14;
+    transform:translate(-50%,8px);opacity:0;pointer-events:none;
+    max-width:78vw;padding:10px 18px;border-radius:999px;
+    border:1px solid rgba(255,226,180,.22);
+    background:rgba(20,15,11,.76);color:rgba(255,244,226,.9);
+    font-size:12px;letter-spacing:.08em;white-space:nowrap;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  #home-toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:768px){
+    #home-widgets{left:28px;top:calc(env(safe-area-inset-top,0px) + 24px);width:280px;gap:10px}
+    #clockMain{font-size:38px}
+    .hw-clock,.hw-plan{padding:15px 17px 14px}
+    .hw-plan-text{font-size:14px}
+    .hw-mini{min-height:38px}
+  }
+  @media (max-width:359px){
+    #home-widgets{left:12px;width:calc(100vw - 70px);max-width:245px}
+    #clockMain{font-size:30px}
+    .hw-clock{padding:11px 12px 10px}
+    .hw-plan{padding:11px 12px 10px}
+    .hw-mini-num{font-size:14px}
+    .hw-mini-label{font-size:9px}
+  }
+  @supports not (backdrop-filter:blur(4px)){
+    .hw{background:rgba(25,19,14,.86)}
+    .hw-mini{background:rgba(25,19,14,.8)}
+  }
 </style>
 </head>
 <body>
@@ -1224,6 +1371,52 @@
   </div>
 
   <button id="fs-btn" aria-label="全屏">⛶</button>
+
+  <div id="home-widgets" aria-label="猫窝小组件">
+    <button class="hw hw-clock" id="clockWidget" type="button" title="点一下切换 12 / 24 小时">
+      <span class="hw-eyebrow">现 在 <span class="hw-dot"></span></span>
+      <span class="hw-time"><span id="clockMain">--:--</span><span id="clockSec">:--</span></span>
+      <span class="hw-date"><span id="clockDate"></span> · <span id="clockWeek"></span></span>
+      <span class="hw-greet" id="clockGreet"></span>
+    </button>
+
+    <button class="hw hw-plan" id="planWidget" type="button" title="点一下换一条未来计划">
+      <span class="hw-top">
+        <span class="hw-eyebrow">未 来 计 划</span>
+        <span class="hw-count" id="planIndex">01 / 03</span>
+      </span>
+      <span class="hw-plan-text" id="planText">把想做的事，一件一件写进未来。</span>
+      <span class="hw-plan-foot"><span>轻触换一条</span><span class="hw-line"></span></span>
+    </button>
+
+    <div class="hw-minis">
+      <div class="hw-mini hw-focus">
+        <button class="hw-focus-main" id="focusToggle" type="button" title="开始 / 暂停专注">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="7.4"></circle>
+            <path d="M12 9.2V13l2.6 1.8M9.3 3.2h5.4"></path>
+          </svg>
+          <span class="hw-mini-label">专注</span>
+          <span class="hw-mini-num" id="focusTime">25:00</span>
+        </button>
+        <button class="hw-focus-reset" id="focusReset" type="button" aria-label="重置专注" title="重置">↺</button>
+      </div>
+
+      <button class="hw-mini hw-pet" id="petBtn" type="button" title="摸一下猫，今日次数会记住">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <ellipse cx="6.2" cy="9.2" rx="2.1" ry="2.8" transform="rotate(-22 6.2 9.2)"></ellipse>
+          <ellipse cx="10.1" cy="5.5" rx="2" ry="2.7"></ellipse>
+          <ellipse cx="14.1" cy="5.5" rx="2" ry="2.7"></ellipse>
+          <ellipse cx="18" cy="9.2" rx="2.1" ry="2.8" transform="rotate(22 18 9.2)"></ellipse>
+          <path d="M12 10.2c-2.3 0-4.4 1.4-4.4 3.5 0 1.7 1.5 2.6 2.9 2.6 1 0 1.1.5 1.5.5s.5-.5 1.5-.5c1.4 0 2.9-.9 2.9-2.6 0-2.1-2.1-3.5-4.4-3.5z"></path>
+        </svg>
+        <span class="hw-mini-label">摸猫</span>
+        <span class="hw-mini-num" id="petCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="home-toast" role="status" aria-live="polite"></div>
 
   <div class="brand">
     <h1>猫 窝</h1>
@@ -2562,5 +2755,173 @@
 </script>
 <script src="content.js"></script>
 <script src="apply-content.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  /* ───────── 玻璃时钟 ───────── */
+  var clock24 = true;
+  try { clock24 = localStorage.getItem('cat-home-clock') !== '12'; } catch (e) {}
+  var weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  function greeting(h) {
+    if (h < 5) return '夜深了，猫还醒着。';
+    if (h < 11) return '早安，今天也慢慢来。';
+    if (h < 14) return '中午好，记得吃饭。';
+    if (h < 18) return '下午好，光正落在窗边。';
+    if (h < 23) return '晚上好，欢迎回窝。';
+    return '夜里了，早点睡。';
+  }
+
+  function tickClock() {
+    var d = new Date();
+    var h = d.getHours(), m = pad(d.getMinutes()), s = pad(d.getSeconds());
+    var main;
+    if (clock24) {
+      main = pad(h) + ':' + m;
+    } else {
+      main = (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');
+    }
+    $('clockMain').textContent = main;
+    $('clockSec').textContent = ':' + s;
+    $('clockDate').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    $('clockWeek').textContent = weekdays[d.getDay()];
+    $('clockGreet').textContent = greeting(h);
+  }
+
+  $('clockWidget').addEventListener('click', function (e) {
+    e.stopPropagation();
+    clock24 = !clock24;
+    try { localStorage.setItem('cat-home-clock', clock24 ? '24' : '12'); } catch (err) {}
+    tickClock();
+  });
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ───────── 未来计划轮播 ───────── */
+  var fallbackPlans = [
+    '把想做的事，一件一件写进未来。',
+    '今天也留一点时间，给喜欢的事。',
+    '猫窝的灯亮着，等你回来。',
+    '慢一点，也是在往前走。'
+  ];
+  var plans = fallbackPlans.slice();
+  var planIdx = 0;
+
+  function renderPlan() {
+    var text = plans[planIdx % plans.length];
+    $('planText').textContent = text;
+    $('planIndex').textContent = pad((planIdx % plans.length) + 1) + ' / ' + pad(plans.length);
+  }
+  function nextPlan() {
+    planIdx = (planIdx + 1) % plans.length;
+    renderPlan();
+  }
+  $('planWidget').addEventListener('click', function (e) {
+    e.stopPropagation();
+    nextPlan();
+  });
+  renderPlan();
+  setInterval(function () {
+    if (!document.hidden) nextPlan();
+  }, 8000);
+
+  // 有未来计划时，用真实的未来计划替换占位句
+  try {
+    if (window.CLOUD && typeof CLOUD.list === 'function') {
+      CLOUD.list('future').then(function (rows) {
+        var texts = (rows || []).filter(function (r) { return r && !r.done; })
+          .map(function (r) { return r.text; }).filter(Boolean);
+        if (!texts.length) {
+          texts = (rows || []).map(function (r) { return r.text; }).filter(Boolean);
+        }
+        if (texts.length) {
+          plans = texts;
+          planIdx = 0;
+          renderPlan();
+        }
+      }).catch(function () {});
+    }
+  } catch (e) {}
+
+  /* ───────── 专注计时器 ───────── */
+  var FOCUS_TOTAL = 25 * 60;
+  var focusLeft = FOCUS_TOTAL;
+  var focusRunning = false;
+  var focusTimer = null;
+
+  function renderFocus() {
+    $('focusTime').textContent = pad(Math.floor(focusLeft / 60)) + ':' + pad(focusLeft % 60);
+    $('focusToggle').classList.toggle('running', focusRunning);
+  }
+  function toggleFocus() {
+    if (focusRunning) {
+      focusRunning = false;
+      clearInterval(focusTimer);
+      focusTimer = null;
+    } else {
+      if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
+      focusRunning = true;
+      focusTimer = setInterval(function () {
+        focusLeft--;
+        if (focusLeft <= 0) {
+          focusLeft = 0;
+          focusRunning = false;
+          clearInterval(focusTimer);
+          focusTimer = null;
+          showToast('专注完成，伸个懒腰。');
+        }
+        renderFocus();
+      }, 1000);
+    }
+    renderFocus();
+  }
+  function resetFocus() {
+    focusRunning = false;
+    clearInterval(focusTimer);
+    focusTimer = null;
+    focusLeft = FOCUS_TOTAL;
+    renderFocus();
+  }
+  $('focusToggle').addEventListener('click', function (e) { e.stopPropagation(); toggleFocus(); });
+  $('focusReset').addEventListener('click', function (e) { e.stopPropagation(); resetFocus(); });
+  renderFocus();
+
+  /* ───────── 摸猫计数器 ───────── */
+  var PET_KEY = 'cat-home-pet';
+  var today = new Date().toDateString();
+  var petData = { date: today, count: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(PET_KEY) || 'null');
+    if (saved && saved.date === today && typeof saved.count === 'number') petData = saved;
+  } catch (e) {}
+  function renderPet() { $('petCount').textContent = petData.count; }
+  $('petBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    petData.count++;
+    try { localStorage.setItem(PET_KEY, JSON.stringify(petData)); } catch (err) {}
+    renderPet();
+    var btn = $('petBtn');
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+    if (petData.count % 10 === 0) showToast('猫已经让你摸了 ' + petData.count + ' 次。');
+  });
+  renderPet();
+
+  /* ───────── 小提示 ───────── */
+  var toastTimer = null;
+  function showToast(text) {
+    var el = $('home-toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2600);
+  }
+})();
+</script>
 </body>
 </html>
