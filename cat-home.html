@@ -1337,7 +1337,7 @@
   /* ── 猫桌宠 ── */
   #desk-pet{
     position:absolute;left:6%;top:56%;z-index:10;
-    --pet-w:clamp(54px,13vw,84px);
+    --pet-w:clamp(30px,8vw,42px);
     width:var(--pet-w);
     cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
     transition:left 3.2s linear,top 3.2s linear;
@@ -1439,10 +1439,10 @@
   @keyframes petZzz{0%,100%{transform:translateY(2px);opacity:.25}50%{transform:translateY(-4px);opacity:.85}}
 
   @media (min-width:768px){
-    #desk-pet{left:5%;top:58%;--pet-w:88px;width:var(--pet-w)}
+    #desk-pet{left:5%;top:58%;--pet-w:44px;width:var(--pet-w)}
   }
   @media (max-width:359px){
-    #desk-pet{--pet-w:52px;width:var(--pet-w);top:54%}
+    #desk-pet{--pet-w:30px;width:var(--pet-w);top:54%}
     .pet-bubble{font-size:10px;max-width:56vw}
   }
 
@@ -3103,9 +3103,11 @@
       focusRunning = false;
       clearInterval(focusTimer);
       focusTimer = null;
+      resetPetIdle();
     } else {
       if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
       focusRunning = true;
+      resetPetIdle();
       showPetBubble('你忙，我在旁边安静待着。', 2600);
       focusTimer = setInterval(function () {
         focusLeft--;
@@ -3114,6 +3116,7 @@
           focusRunning = false;
           clearInterval(focusTimer);
           focusTimer = null;
+          resetPetIdle();
           showToast('专注结束，歇一会儿吧。');
           showPetBubble('忙完了？休息一下吧。', 2800);
         }
@@ -3127,6 +3130,7 @@
     clearInterval(focusTimer);
     focusTimer = null;
     focusLeft = FOCUS_TOTAL;
+    resetPetIdle();
     renderFocus();
   }
   $('focusToggle').addEventListener('click', function (e) { e.stopPropagation(); toggleFocus(); });
@@ -3158,6 +3162,8 @@
   var petMenuOpen = false;
   var petWalking = false;
   var petJumping = false;
+  var petIdleTimer = null;
+  var PET_IDLE_MS = 60 * 1000;
   var walkFrames = [
     'assets/pet/cat-walk-1.webp',
     'assets/pet/cat-walk-2.webp',
@@ -3321,7 +3327,19 @@
     petMenu.classList.add('on');
     positionPetMenu();
   }
+  function resetPetIdle() { schedulePetIdle(PET_IDLE_MS); }
+  function schedulePetIdle(delay) {
+    clearTimeout(petIdleTimer);
+    petIdleTimer = setTimeout(function () {
+      if (document.hidden || focusRunning || petMenuOpen || petDrag.active) { schedulePetIdle(15000); return; }
+      if (!homeEl.classList.contains('on')) { schedulePetIdle(15000); return; }
+      if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) { schedulePetIdle(15000); return; }
+      startWalk();
+      schedulePetIdle(PET_IDLE_MS);
+    }, delay || PET_IDLE_MS);
+  }
   function startWalk() {
+    resetPetIdle();
     if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
     wakePet();
     closePetMenu();
@@ -3356,6 +3374,7 @@
     }, 3300);
   }
   function startJump() {
+    resetPetIdle();
     if (petDrag.active || focusRunning || pet.classList.contains('acting') || pet.classList.contains('sleeping')) return;
     wakePet();
     closePetMenu();
@@ -3385,9 +3404,11 @@
       return;
     }
     if (pet.classList.contains('acting')) return;
+    resetPetIdle();
     if (petMenuOpen) closePetMenu(); else openPetMenu();
   }
   function doPetAction(act) {
+    resetPetIdle();
     closePetMenu();
     if (act === 'touch') petTouch();
     else if (act === 'feed') petFeed();
@@ -3408,6 +3429,7 @@
   });
 
   pet.addEventListener('pointerdown', function (e) {
+    resetPetIdle();
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest('.pet-menu')) return;
     if (pet.classList.contains('acting')) return;
@@ -3474,12 +3496,8 @@
   });
 
   // 偶尔自己散个步；专注、菜单打开或正在互动时不打扰
-  setInterval(function () {
-    if (document.hidden || focusRunning || petMenuOpen || petDrag.active) return;
-    if (!homeEl.classList.contains('on')) return;
-    if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) return;
-    startWalk();
-  }, 18000);
+  // 连续 60 秒没有互动，才自己走一圈
+  resetPetIdle();
 
   /* ───────── 小提示 ───────── */
   var toastTimer = null;
