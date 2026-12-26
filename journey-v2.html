@@ -233,6 +233,7 @@
   let stopIdx = 0;          // 已到的节点序号
   let arrived = true;       // 是否停在节点上
   let finished = false;
+  let atEnd = false;
 
   function flowY(x) {
     // 轻微起伏，不要太规则
@@ -383,12 +384,11 @@
         arrived = true;
         // 到达最后一个节点 → 旅途未尽
         if (stopIdx >= STOPS.length && progress >= 0.985 && !finished) {
-          finished = true;
-          setTimeout(() => {
-            endEl.classList.add('on');
-            replayEl.classList.add('on');
-            if (tip) tip.style.opacity = '0';
-          }, 600);
+          atEnd = true;
+          if (tip) {
+            tip.textContent = '轻 触 收 尾';
+            tip.style.opacity = '1';
+          }
         }
       }
     }
@@ -433,7 +433,15 @@
   }, 180);
 
   // ---------- 点击：去下一个节点 ----------
+  function showEnd() {
+    if (finished) return;
+    finished = true;
+    endEl.classList.add('on');
+    replayEl.classList.add('on');
+    if (tip) tip.style.opacity = '0';
+  }
   function goNext() {
+    if (atEnd) { showEnd(); return; }
     if (!arrived) return;          // 还在路上，不接受新指令
     if (finished) return;
     if (stopIdx >= STOPS.length) return;
@@ -465,7 +473,7 @@
 
   // ---------- 重播 ----------
   replayEl.addEventListener('click', () => {
-    progress = 0; target = 0; stopIdx = 0; arrived = true; finished = false;
+    progress = 0; target = 0; stopIdx = 0; arrived = true; finished = false; atEnd = false;
     endEl.classList.remove('on');
     replayEl.classList.remove('on');
     cardsEl.querySelectorAll('.card').forEach(c => c.classList.remove('in'));
@@ -500,6 +508,7 @@
       stopIdx = 0;
       arrived = true;
       finished = false;
+      atEnd = false;
       endEl.classList.remove('on');
       replayEl.classList.remove('on');
     }).catch(function (e) { console.warn('journey cloud', e); });

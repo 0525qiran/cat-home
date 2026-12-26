@@ -1337,7 +1337,8 @@
   /* ── 猫桌宠 ── */
   #desk-pet{
     position:absolute;left:6%;top:56%;z-index:10;
-    width:clamp(58px,13vw,96px);
+    --pet-w:clamp(54px,13vw,84px);
+    width:var(--pet-w);
     cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
     transition:left 3.2s linear,top 3.2s linear;
     filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));
@@ -1350,7 +1351,9 @@
   #desk-pet .pet-art{animation:petBreathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
   @keyframes petBreathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.012) translateY(-1px)}}
   #desk-pet #petAction{display:none;width:100%;height:auto;pointer-events:none}
-  #desk-pet.acting{width:clamp(112px,25vw,156px)}
+  #desk-pet.acting{width:calc(var(--pet-w) * 2.64)}
+  #desk-pet.acting.jumping{width:calc(var(--pet-w) * 2.18)}
+  #desk-pet.acting.sleeping{width:calc(var(--pet-w) * 2.5)}
   #desk-pet.acting #petArt{display:none}
   #desk-pet.acting #petAction{display:block}
   #desk-pet.walk-left #petAction{transform:scaleX(-1)}
@@ -1436,10 +1439,10 @@
   @keyframes petZzz{0%,100%{transform:translateY(2px);opacity:.25}50%{transform:translateY(-4px);opacity:.85}}
 
   @media (min-width:768px){
-    #desk-pet{left:5%;top:58%;width:118px}
+    #desk-pet{left:5%;top:58%;--pet-w:88px;width:var(--pet-w)}
   }
   @media (max-width:359px){
-    #desk-pet{width:76px;top:54%}
+    #desk-pet{--pet-w:52px;width:var(--pet-w);top:54%}
     .pet-bubble{font-size:10px;max-width:56vw}
   }
 
@@ -1478,6 +1481,10 @@
   .jmark.on{background:rgba(216,185,139,.18);border-color:rgba(255,222,175,.5);color:#ffe9c4}
   .ex-item .jmark{right:10px;top:10px}
   .d-card.auto-removed{display:none}
+
+  /* 旅途：真正全屏，失败时也用视口铺满兜底 */
+  body.journey-fullscreen{overflow:hidden}
+  body.journey-fullscreen #journey{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;margin:0;border-radius:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1609,7 +1616,7 @@
   <div style="position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:10;padding:0 18px">
     <div class="back" data-back>&#8249;</div>
   </div>
-  <iframe id="j-frame" src="journey-v2.html?v=20261226-bluestar" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05060a"></iframe>
+  <iframe id="j-frame" src="journey-v2.html?v=20261226-bluestar" allow="fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05060a"></iframe>
 </section>
 
 <!-- ══════════ 4. 未来 ══════════ -->
@@ -1720,6 +1727,7 @@
 
   function show(id, animate) {
     const home = document.getElementById('home');
+    document.body.classList.toggle('journey-fullscreen', id === 'journey');
     // 从首页出发：先做"推镜"动画
     if (animate && home && home.classList.contains('on') && id !== 'home' && !leaving) {
       leaving = true;
@@ -1741,20 +1749,60 @@
   }
 
   // 入口
+  var journeyFsActive = false;
+  function enterJourneyFullscreen() {
+    document.body.classList.add('journey-fullscreen');
+    try {
+      if (document.fullscreenElement) return;
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().then(function () { journeyFsActive = true; }).catch(function () {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+        journeyFsActive = true;
+      }
+    } catch (e) {}
+  }
+  function exitJourneyFullscreen() {
+    document.body.classList.remove('journey-fullscreen');
+    if (!journeyFsActive) return;
+    journeyFsActive = false;
+    try {
+      if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (e) {}
+  }
+  function onFullscreenChange() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && journeyFsActive) {
+      journeyFsActive = false;
+      var j = document.getElementById('journey');
+      if (j && j.classList.contains('on')) show('home');
+      document.body.classList.remove('journey-fullscreen');
+    }
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
   document.getElementById('doors').addEventListener('click', e => {
     const door = e.target.closest('.door');
     if (!door) return;
+    if (door.dataset.go === 'journey') enterJourneyFullscreen();
     show(door.dataset.go, true);
   });
 
   // 返回
   document.querySelectorAll('[data-back]').forEach(b => {
-    b.addEventListener('click', () => show('home'));
+    b.addEventListener('click', () => {
+      const j = document.getElementById('journey');
+      if (j && j.classList.contains('on')) exitJourneyFullscreen();
+      show('home');
+    });
   });
 
   // 浏览器返回键
   window.addEventListener('popstate', () => {
     const id = (location.hash || '#home').slice(1);
+    if (id !== 'journey') exitJourneyFullscreen();
     show(document.getElementById(id) ? id : 'home');
   });
 
@@ -2040,8 +2088,9 @@
         e.stopPropagation();
         if (!window.JOURNEY_STORE) { mark.textContent = '未连接'; return; }
         try {
-          await JOURNEY_STORE.toggleMark('diary', it.id);
-          refreshMarkDiary();
+          var on = await JOURNEY_STORE.toggleMark('diary', it.id);
+          mark.textContent = on ? '已标记' : '＋ 旅途';
+          mark.classList.toggle('on', !!on);
         } catch (err) { mark.textContent = '标记失败'; }
       });
       el.appendChild(mark);
@@ -2184,8 +2233,9 @@
         e.stopPropagation();
         if (!window.JOURNEY_STORE) { mark.textContent = '未连接'; return; }
         try {
-          await JOURNEY_STORE.toggleMark('gallery', it.id);
-          refreshMarkGallery();
+          var on = await JOURNEY_STORE.toggleMark('gallery', it.id);
+          mark.textContent = on ? '已标记' : '＋ 旅途';
+          mark.classList.toggle('on', !!on);
         } catch (err) { mark.textContent = '标记失败'; }
       });
       el.appendChild(mark);
@@ -2200,7 +2250,8 @@
     if (!files.length) return;
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
-      await dbAdd('gallery', { blob: f, cap: '', createdAt: Date.now() });
+      const data = await blobToB64(f);
+      await dbAdd('gallery', { data: data, type: f.type || 'image/jpeg', cap: '', createdAt: Date.now() });
     }
     renderGallery();
   });
@@ -3055,7 +3106,7 @@
     } else {
       if (focusLeft <= 0) focusLeft = FOCUS_TOTAL;
       focusRunning = true;
-      showPetBubble('要专心哦。我、我会安静陪着你的。', 2600);
+      showPetBubble('你忙，我在旁边安静待着。', 2600);
       focusTimer = setInterval(function () {
         focusLeft--;
         if (focusLeft <= 0) {
@@ -3063,8 +3114,8 @@
           focusRunning = false;
           clearInterval(focusTimer);
           focusTimer = null;
-          showToast('专注结束啦。歇一歇，才不算偷懒呢。');
-          showPetBubble('做完啦？好厉害……才没有夸你。', 2800);
+          showToast('专注结束，歇一会儿吧。');
+          showPetBubble('忙完了？休息一下吧。', 2800);
         }
         renderFocus();
       }, 1000);
@@ -3213,9 +3264,9 @@
     petHappy(1500);
     petTalk(750);
     petHearts(petData.count % 10 === 0 ? 4 : 2);
-    var lines = ['唔……再摸一下下，也可以啦。', '才、才不是喜欢被摸……只是不讨厌。', '呼噜……你的手暖暖的。', '别、别停啦。', '今天也……准你摸一会儿。'];
+    var lines = ['摸到了。', '你回来啦。', '今天也辛苦了。', '我在这儿。', '再待一会儿吧。'];
     showPetBubble('今天第 ' + petData.count + ' 次。' + lines[(petData.count - 1) % lines.length], 3000);
-    if (petData.count % 10 === 0) showToast('哼……被摸了 ' + petData.count + ' 次。才、才没有很开心。');
+    if (petData.count % 10 === 0) showToast('今天被摸了 ' + petData.count + ' 次。');
   }
   function petFeed() {
     wakePet();
@@ -3225,13 +3276,13 @@
     petTalk(1100);
     petFish();
     petHearts(1);
-    showPetBubble('小鱼干……喜欢。只是喜欢小鱼干哦。今日第 ' + petData.fed + ' 条。', 3000);
+    showPetBubble('小鱼干，谢谢。今天第 ' + petData.fed + ' 条。', 3000);
   }
   function petChat() {
     wakePet();
     petTalk(1000);
     petHearts(1);
-    var lines = ['你回来啦……我才没有一直在等。', '今天也辛苦了。要、要一起休息一下吗？', '外面风好大……你靠近一点也可以。', '呜……不要一直盯着看啦。', '如果无聊的话，我可以陪你一会儿……只是一会儿。'];
+    var lines = ["你回来啦。", "今天辛苦了。", "外面风有点大，记得早点休息。", "想说话就说吧，我在。", "没事，慢慢来。"];
     showPetBubble(lines[Math.floor(Math.random() * lines.length)], 3200);
   }
   function petSleep() {
@@ -3247,7 +3298,7 @@
       pet.classList.remove('sleeping', 'acting');
       petAction.removeAttribute('src');
     }, 12000);
-    showPetBubble('困了……可以靠着我吗。', 2400);
+    showPetBubble('我睡一会儿。你忙你的。', 2400);
   }
   function closePetMenu() {
     petMenuOpen = false;
@@ -3301,7 +3352,7 @@
       pet.classList.remove('acting', 'walk-left');
       petAction.removeAttribute('src');
       savePetPos();
-      showPetBubble('才、才不是想散步……只是刚好路过。', 2600);
+      showPetBubble('我随便走走。', 2600);
     }, 3300);
   }
   function startJump() {
@@ -3313,15 +3364,16 @@
     clearTimeout(petHappyTimer);
     pet.classList.remove('talking', 'happy', 'blinking');
     pet.classList.add('acting');
+    pet.classList.add('jumping');
     petJumping = true;
     petAction.src = jumpFrames[0];
     setTimeout(function () { if (petJumping) petAction.src = jumpFrames[1]; }, 150);
     setTimeout(function () { if (petJumping) petAction.src = jumpFrames[2]; }, 300);
     setTimeout(function () {
       petJumping = false;
-      pet.classList.remove('acting');
+      pet.classList.remove('acting', 'jumping');
       petAction.removeAttribute('src');
-      showPetBubble('跳一下给你看……才不是想让你夸我。', 2800);
+      showPetBubble('活动一下。', 2800);
     }, 820);
   }
   function petTap() {
@@ -3329,7 +3381,7 @@
     if (petDrag.moved) { petDrag.moved = false; return; }
     if (pet.classList.contains('sleeping')) {
       wakePet();
-      showPetBubble('唔……醒了。', 1800);
+      showPetBubble('醒了。', 1800);
       return;
     }
     if (pet.classList.contains('acting')) return;
@@ -3427,7 +3479,7 @@
     if (!homeEl.classList.contains('on')) return;
     if (pet.classList.contains('sleeping') || pet.classList.contains('acting')) return;
     startWalk();
-  }, 28000);
+  }, 18000);
 
   /* ───────── 小提示 ───────── */
   var toastTimer = null;
