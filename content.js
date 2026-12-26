@@ -180,6 +180,8 @@ window.CONTENT = {
           <div class="step"><div class="no">2</div><div class="tx">新建 GitHub 仓库，上传 <code>site/</code> 的全部内容，开启 GitHub Pages；然后在 <code>cloud.js</code> 里填上自己的 URL 和 anon key。</div></div>
           <div class="step"><div class="no">3</div><div class="tx">打开新网站 → 自定义 → 打包带走 / 放回来 → 导入旧网站导出的完整 JSON 备份。</div></div>
           <div class="step"><div class="no">4</div><div class="tx">新地址稳定后，用 NFC 写卡工具重写两张卡；先写一张测试，再写备用卡。</div></div>
+          <p style="margin-top:16px"><a href="downloads/cat-home-shell-20261227.zip" download>下载网站交接包（不含私人备份）</a></p>
+          <p class="io-note">压缩包里是网站壳子、docs 文档和建表 SQL；私人数据备份不放在公开网站，请向原主人单独要。</p>
           <p style="margin-top:16px">详细步骤：<a href="docs/START-HERE.md" target="_blank">docs/START-HERE.md</a> · <a href="docs/MANUAL.md" target="_blank">使用手册</a> · <a href="docs/AI-HANDOFF.md" target="_blank">AI 交接</a></p>
           <p class="io-note">交接文件夹里的 <code>backup/</code> 是私人数据，不要上传到公开仓库。</p>
           <button class="io-btn" id="copyHandoffPrompt" type="button">复制给 AI 的接手指令</button>
