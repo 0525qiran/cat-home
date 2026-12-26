@@ -2708,45 +2708,36 @@
   //  AI 提示词生成器
   // ══════════════════════════════════════════
   (function () {
-    const TEMPLATE = `我在改一个叫「猫窝」的个人网页，请帮我。
+    const TEMPLATE = `我在接手一个叫「猫窝」的个人礼物网站，请帮我修改。
 
-【项目信息】
-- 线上地址：https://0525qiran.github.io/cat-home/
-- 技术栈：纯 HTML + CSS + 原生 JavaScript
-  · 没有框架（不用 React/Vue）
-  · 没有构建步骤（不用 npm/webpack）
-  · 改完直接刷新就生效
-- 文件结构：
-  · index.html          主页面（部署用）
-  · cat-home.html       主页面（开发用，部署时复制成 index.html）
-  · content.js          ★ 所有文字都在这
-  · cloud.js            Supabase 云端连接 + 房间码
-  · apply-content.js    把 content.js 的文字填进页面
-  · journey-v2.html     旅途页面（iframe 嵌入）
-  · assets/             所有图片
-- 数据：Supabase（Postgres + REST API），房间码 cathome-qiran-2026
-- 部署：推到 GitHub，Pages 自动构建
+请先读项目里的这些文件：
+- docs/START-HERE.md：接手步骤
+- docs/MANUAL.md：使用与交接手册
+- docs/AI-HANDOFF.md：给 AI 的技术交接
+- docs/supabase-schema.sql：新数据库建表脚本
 
-【六个页面】
-仓库(warehouse) / 展厅(gallery) / 旅途(journey) / 未来(future) / 日记(diary) / 自定义(custom)
-切换方式：hash 路由（#diary 这种）
+【技术信息】
+- 纯 HTML + CSS + 原生 JavaScript，没有框架、没有构建步骤
+- GitHub Pages 托管，Supabase 做数据库
+- 主页面 cat-home.html 和 index.html 是同步副本；当前仓库另有 v2/ 时也要同步
+- 文字在 content.js；cloud.js 是 Supabase 连接和房间
+- 旅途在 journey-v2.html，使用 journey-store.js 的隐藏房间
+- 展厅图片字段是 data + type，不是 blob
+- 备份由自定义里的「打包带走 / 放回来」负责，格式必须保持兼容
 
 【我的需求】
 {NEED}
 
-【硬性要求】
-1. 不要引入任何框架或构建工具
-2. 如果要加文字，告诉我要改 content.js 的哪一块
-3. 保持黑底 + 暖金色的调子
-4. 不要加广告、弹窗、登录墙
-5. 给出具体改动：哪个文件、哪一段、改成什么
-6. 如果涉及数据，告诉我需要新建什么表（Supabase SQL）
+【要求】
+1. 先说明你准备改哪些文件、为什么，不要动无关功能
+2. 不要引入框架、构建工具、登录墙、广告或弹窗
+3. 不要暴露密钥、不要把私人日记/照片写进代码或文档
+4. 保持黑底暖金调子，手机和电脑都要能看
+5. 改完给出具体验证清单：首页、日记、展厅、旅途、桌宠、自定义、备份
+6. 涉及数据结构时先说明，并先备份
 
-【已知的坑】
-- cloud.js 必须在主 <script> 之前加载
-- 动态生成的按钮用事件委托（document.addEventListener）
-- Supabase 字段名是 created_at（下划线），前端是 createdAt（驼峰），cloud.js 里做了映射
-- 表要 GRANT 给 anon 角色才能访问`;
+如果无法读取这些文件，请先告诉我需要我粘贴哪一份。`;
+
 
     document.addEventListener('click', async (e) => {
       const note = document.getElementById('aiNote');
@@ -3692,5 +3683,32 @@
   }
 })();
 </script>
+
+<script>
+(function () {
+  var HANDOFF_PROMPT = '我在接手一个叫「猫窝」的个人礼物网站。请先读项目里的 docs/START-HERE.md、docs/MANUAL.md、docs/AI-HANDOFF.md 和 docs/supabase-schema.sql。这是纯 HTML/CSS/JS + Supabase 的静态网站，没有框架和构建步骤。请按 START-HERE 的步骤一步步带我完成接管；先说明你准备做什么、需要我提供什么，暂时不要直接改文件。';
+  document.addEventListener('click', async function (e) {
+    var btn = e.target.closest('#copyHandoffPrompt');
+    if (!btn) return;
+    var note = document.getElementById('handoffNote');
+    try {
+      await navigator.clipboard.writeText(HANDOFF_PROMPT);
+      if (note) note.textContent = '已复制接手指令，去粘贴给你的 AI。';
+      btn.textContent = '已复制接手指令';
+      setTimeout(function () { btn.textContent = '复制给 AI 的接手指令'; }, 2000);
+    } catch (err) {
+      var ta = document.createElement('textarea');
+      ta.value = HANDOFF_PROMPT;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); if (note) note.textContent = '已选中并尝试复制，按 Ctrl/Cmd+C。'; } catch (e2) { if (note) note.textContent = '浏览器不允许自动复制，请手动选中提示词。'; }
+      ta.remove();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

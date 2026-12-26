@@ -126,7 +126,8 @@ window.CONTENT = {
         icon: '✨',
         title: '让 AI 帮你改',
         html: `
-          <p>想加个新功能？用大白话描述，这里会生成一段<b>可以直接粘给 AI</b> 的提示词。</p>
+          <p>先让 AI 读项目里的交接文档，再在下面写下你想改什么，会生成一段可直接复制的提示词。</p>
+          <p class="io-note">文档：<a href="docs/START-HERE.md" target="_blank">接手步骤</a> · <a href="docs/MANUAL.md" target="_blank">使用手册</a> · <a href="docs/AI-HANDOFF.md" target="_blank">AI 交接</a> · <a href="docs/supabase-schema.sql" target="_blank">建表 SQL</a></p>
           <textarea class="ai-input" id="aiWant" rows="4" placeholder="比如：我想加一个相册页面，能按日期分组，点开能看大图"></textarea>
           <div class="room-row">
             <button class="mini-btn" id="aiPromptBtn">生成提示词</button>
@@ -171,18 +172,18 @@ window.CONTENT = {
         `
       },
       {
-        icon: '📦',
-        title: '把它变成你自己的',
+        icon: '🚚',
+        title: '接手这个网站',
         html: `
-          <p>现在这个页面挂在我的账号下。如果你想让它永远属于你，可以搬到自己的 GitHub。</p>
-
-          <div class="step"><div class="no">1</div><div class="tx">在首页点「<b>打包带走</b>」，下载一个 JSON 备份文件，里面是你的日记、照片、书签、旅途和桌宠设置。</div></div>
-          <div class="step"><div class="no">2</div><div class="tx">去 <b>github.com</b> 注册一个账号（如果还没有）。</div></div>
-          <div class="step"><div class="no">3</div><div class="tx">新建仓库，名字随便，比如 <code>cat-home</code>。</div></div>
-          <div class="step"><div class="no">4</div><div class="tx">把网站文件传上去（网页上可以直接拖拽）。</div></div>
-          <div class="step"><div class="no">5</div><div class="tx">Settings → Pages → Source 选 <code>main</code> / <code>/root</code>，保存。</div></div>
-          <div class="step"><div class="no">6</div><div class="tx">等 1 分钟，你的地址是：<code>https://你的名字.github.io/cat-home/</code></div></div>
-          <div class="step"><div class="no">7</div><div class="tx">打开新地址，点「<b>导入</b>」，把刚才的 zip 放进去。数据就搬过来了。</div></div>
+          <p>不用重画前端。按 4 步：<b>新数据库 → 新网站 → 导入备份 → 写 NFC</b>。</p>
+          <div class="step"><div class="no">1</div><div class="tx">新建自己的 Supabase 项目，在 SQL Editor 运行 <a href="docs/supabase-schema.sql" target="_blank">docs/supabase-schema.sql</a>，复制 Project URL 和 anon key。</div></div>
+          <div class="step"><div class="no">2</div><div class="tx">新建 GitHub 仓库，上传 <code>site/</code> 的全部内容，开启 GitHub Pages；然后在 <code>cloud.js</code> 里填上自己的 URL 和 anon key。</div></div>
+          <div class="step"><div class="no">3</div><div class="tx">打开新网站 → 自定义 → 打包带走 / 放回来 → 导入旧网站导出的完整 JSON 备份。</div></div>
+          <div class="step"><div class="no">4</div><div class="tx">新地址稳定后，用 NFC 写卡工具重写两张卡；先写一张测试，再写备用卡。</div></div>
+          <p style="margin-top:16px">详细步骤：<a href="docs/START-HERE.md" target="_blank">docs/START-HERE.md</a> · <a href="docs/MANUAL.md" target="_blank">使用手册</a> · <a href="docs/AI-HANDOFF.md" target="_blank">AI 交接</a></p>
+          <p class="io-note">交接文件夹里的 <code>backup/</code> 是私人数据，不要上传到公开仓库。</p>
+          <button class="io-btn" id="copyHandoffPrompt" type="button">复制给 AI 的接手指令</button>
+          <p class="io-note" id="handoffNote"></p>
         `
       },
       {
@@ -193,10 +194,13 @@ window.CONTENT = {
           <p>· 点猫窝：开关选项</p>
           <p>· 左右拖背景：画面会跟着动一点</p>
           <p>· 右上角 ⛶：全屏</p>
+          <p>· 桌宠菜单可以隐藏桌宠，或进入只看背景的纯净模式</p>
+          <p>· 自定义 → 桌宠与显示：显示桌宠、自动散步、散步间隔</p>
 
           <p style="margin-top:14px"><b>旅途</b></p>
-          <p>· 点一下，猫走到下一站</p>
-          <p>· 走到最后，点「再走一次」</p>
+          <p>· 点一下，猫走到下一站；点照片可以放大</p>
+          <p>· 到最后一站会先停住；再轻触一次「轻触收尾」，才会出现「重走一遍」</p>
+          <p>· 右上角「编辑」可以改旅途；日记和展厅可以标记，再在编辑页确认存入</p>
 
           <p style="margin-top:14px"><b>日记 / 未来 / 展厅</b></p>
           <p>· 右上角「＋」添加，卡片右上角「×」删除</p>
