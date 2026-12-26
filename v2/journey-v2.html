@@ -112,6 +112,7 @@
 </div>
 
 <script src="content.js"></script>
+<script src="journey-data.js"></script>
 <script>
 (function () {
   'use strict';
@@ -121,14 +122,15 @@
   //  at: 0~1 的位置，title/text/img 自己填
   // ══════════════════════════════════════
   const JN = (window.CONTENT && window.CONTENT.journey) || {};
-  const STOPS = (Array.isArray(JN.stops) && JN.stops.length) ? JN.stops : [
+  const EXT = (Array.isArray(window.JOURNEY_STOPS) && window.JOURNEY_STOPS.length) ? window.JOURNEY_STOPS : null;
+  const STOPS = EXT || ((Array.isArray(JN.stops) && JN.stops.length) ? JN.stops : [
     { at: 0.16, k: '起 点', title: '这里开始', text: '一只猫，决定出门走走。', img: '' },
     { at: 1.00, k: '未 来', title: '还没走到', text: '', img: '' }
-  ];
+  ]);
 
   // 节点多起来以后（比如 10 个），自动均匀排在长路上；
   // 4 个以内保留 content.js 里原来的 at 位置。
-  if (STOPS.length > 4) {
+  if (EXT || STOPS.length > 4) {
     STOPS.forEach((s, i) => {
       s.at = STOPS.length === 1 ? 1 : 0.06 + i * 0.94 / (STOPS.length - 1);
     });
