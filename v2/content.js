@@ -250,6 +250,50 @@ window.CONTENT = {
           </div>
         `
       },
+      {
+        icon: '📱',
+        title: '打包成手机 App（APK）',
+        html: `
+          <p>猫窝是纯网页，可以原样装进安卓 App（自带系统 WebView，不依赖 Google 服务，华为 / OPPO 都能用）。不是重做一遍 App，只是给网页套一个手机应用外壳。</p>
+          <p class="io-note">iPhone 装不了 APK，iPhone 用户继续用 Safari 的「分享 → 添加到主屏幕」就行。原来的网址和 NFC 卡片照常能用，APK 只是多一条入口。</p>
+
+          <p style="margin-top:16px"><b>两条路，选一条</b></p>
+          <p>· <b>只负责装</b>：让别人打好包，把 APK 文件或下载链接发你；手机点开 → 允许「安装未知应用」→ 安装。</p>
+          <p>· <b>自己打包</b>：有一台电脑（约 2GB 硬盘），或者把下面「给 AI 的提示词」整段发给你的 AI，让它照着做。</p>
+
+          <p style="margin-top:16px"><b>第一次打开 APK 时（数据）</b></p>
+          <p>APK 和浏览器的本机存储是分开的。云端房间数据会按 <code>cloud.js</code> 里的默认房间码自动同步（不用手输）；但「旅途」和「桌宠设置」存在本机，需要：先在网页里 <b>自定义 → 打包带走</b> 导出备份 JSON，再在 APK 里 <b>自定义 → 放回来</b> 导入一次。之后两边的云端数据会自动同步。</p>
+
+          <p style="margin-top:16px"><b>自己打包（Capacitor 9，照着做）</b></p>
+          <div class="step"><div class="no">1</div><div class="tx"><b>准备环境</b>：电脑装 Node.js 24+、JDK 21（Temurin）、Android SDK：<code>platforms/android-37.0</code>、<code>build-tools/37.0.0</code>、<code>platform-tools</code>。没有 Android Studio 也行，SDK 三个包可以从 <code>dl.google.com/android/repository/</code> 对应 zip 解压出来（<code>platform-37.0_r02.zip</code>、<code>build-tools_r37_windows.zip</code>、<code>platform-tools_r37.0.4-win.zip</code>）。</div></div>
+          <div class="step"><div class="no">2</div><div class="tx"><b>复制网页文件</b>到壳工程的 <code>www/</code>：<code>index.html</code>、<code>content.js</code>、<code>apply-content.js</code>、<code>cloud.js</code>、<code>journey-data.js</code>、<code>journey-store.js</code>、<code>journey-v2.html</code>、<code>journey-editor.html</code>、<code>assets/</code>、<code>docs/</code>（可选）。<b>不要</b>复制 <code>v2/</code>、<code>downloads/</code>（里面是 19MB 的交接压缩包）、<code>README-FOR-AI.md</code>、<code>.git</code>。</div></div>
+          <div class="step"><div class="no">3</div><div class="tx"><b>建壳工程</b>：另找一个空目录（不要放在网站目录里），<code>npm init -y</code> 后安装 <code>@capacitor/core@9.2.1</code>、<code>@capacitor/android@9.2.1</code>、<code>@capacitor/cli@9.2.1</code>；写 <code>capacitor.config.json</code>：<code>appId</code> 自己起（如 <code>com.miaowo.app</code>）、<code>appName</code> 用「猫窝」、<code>webDir</code> 为 <code>www</code>、<code>android.backgroundColor</code> 为 <code>#0a0908</code>、<code>plugins.SystemBars.style</code> 为 <code>DARK</code>。然后 <code>npx cap add android</code>、<code>npx cap sync android</code>。</div></div>
+          <div class="step"><div class="no">4</div><div class="tx"><b>深色 + 可横竖屏</b>：<code>AndroidManifest.xml</code> 的主 Activity 加 <code>android:screenOrientation="fullSensor"</code>（跟着手机横竖；想锁竖屏就删掉），保留 <code>INTERNET</code> 权限。把 <code>styles.xml</code> 的窗口 / 状态栏 / 导航栏 / 启动背景都设为 <code>#0a0908</code>，<code>windowLightStatusBar</code> 和 <code>windowLightNavigationBar</code> 设为 <code>false</code>，不然顶部会露出一条白底。图标和启动页用 <code>assets/cat-sit.png</code> 等猫素材生成各密度 mipmap 与 splash。</div></div>
+          <div class="step"><div class="no">5</div><div class="tx"><b>编译</b>：设好 <code>JAVA_HOME</code>（JDK 21）、<code>ANDROID_HOME</code>（SDK 目录），在壳工程的 <code>android/</code> 里运行 <code>gradlew.bat assembleDebug</code>（Mac 用 <code>./gradlew assembleDebug</code>）。产物在 <code>android/app/build/outputs/apk/debug/app-debug.apk</code>。Windows 下用 <code>powershell</code>（Windows PowerShell 5.1，不是 <code>pwsh</code>）时，脚本注释写英文；Gradle 发行包下载超时就把 <code>gradle-wrapper.properties</code> 的 <code>networkTimeout</code> 调到 120000，官方源连不上可从华为云镜像 <code>repo.huaweicloud.com/gradle/</code> 下同名包放进 wrapper 缓存目录。把 TEMP/TMP、ANDROID_USER_HOME 指到有写权限的工作目录。</div></div>
+          <div class="step"><div class="no">6</div><div class="tx"><b>签名别丢</b>：debug 包用 <code>debug.keystore</code>（在 <code>ANDROID_USER_HOME</code> 或 <code>~/.android/</code> 下，默认口令 <code>android</code>）。以后每次更新都要用同一份 keystore 才能直接覆盖安装；把它复制到安全的地方，不要上传到公开网站或公开仓库。换了签名只能卸载重装（云端数据不丢，但本机设置和房间码要重新导入备份）。</div></div>
+          <div class="step"><div class="no">7</div><div class="tx"><b>发布与更新</b>：把 APK 上传到网站仓库的 <code>apk/</code> 目录（例如 <code>apk/maowo-app-1.0.apk</code>），GitHub Pages 会给出下载链接（<code>https://0525qiran.github.io/cat-home/apk/…apk</code>），手机点开即可安装（需要允许安装未知应用）。云端数据（日记、未来、展厅、书签、旅途）实时同步；改文字或页面代码（<code>content.js</code>、HTML、样式）才要重新打包并递增版本号。想做成 App 里弹更新提示，可以在网页里加一小段「启动读线上版本清单，有新版本就提示，点更新打开 APK 下载链接」的脚本，每次发版递增 <code>versionCode</code>。</div></div>
+
+          <p style="margin-top:16px"><b>交付的小建议</b></p>
+          <p>· 想让她自己来：把本页（或下面的提示词）发给她 / 她的 AI，让她按步骤自己打包、自己装；或者你这边先打好包，把下载链接发她，她手机上点开安装即可。</p>
+          <p>· 做包、传包的人不要把 GitHub token、keystore 口令、私钥写进网站或 APK。</p>
+          <p>· 改网站内容时，根目录和 <code>v2/</code> 副本要同步（尤其 <code>content.js</code>），不然两边显示会不一样。</p>
+
+          <p style="margin-top:16px"><b>给 AI 的提示词（长按全选复制）</b></p>
+          <textarea class="ai-input" id="apkAiPrompt" rows="12" readonly style="margin-top:6px;font-size:11px;line-height:1.8">
+请帮我把「猫窝」这个纯静态网站打包成安卓 APK，尽量不改网站本身。
+1. 在网站目录之外新建 Capacitor 9 壳工程（@capacitor/core、@capacitor/android、@capacitor/cli 都用 9.2.1；Node 24+）。appId 用 com.miaowo.app，appName 用「猫窝」，webDir 用 www。
+2. 只把运行需要的文件复制进 www：index.html、content.js、apply-content.js、cloud.js、journey-data.js、journey-store.js、journey-v2.html、journey-editor.html、assets/、docs/。不要复制 v2/、downloads/、README-FOR-AI.md、.git。
+3. capacitor.config.json：android.backgroundColor 设为 #0a0908；plugins.SystemBars 设为 style: DARK、insetsHandling: native。
+4. AndroidManifest.xml：主 Activity 加 android:screenOrientation="fullSensor"（横竖屏都能用）；保留 INTERNET 权限。
+5. 深色主题：styles.xml 的窗口 / 状态栏 / 导航栏 / 启动背景都用 #0a0908，windowLightStatusBar 与 windowLightNavigationBar 设为 false。用 assets/cat-sit.png 等猫素材生成各密度 mipmap 图标与 splash，adaptive icon 背景 #0a0908。
+6. 编译环境：JDK 21（Temurin）、Android SDK 用 platforms/android-37.0、build-tools/37.0.0、platform-tools（可从 dl.google.com/android/repository/ 的 platform-37.0_r02.zip、build-tools_r37_windows.zip、platform-tools_r37.0.4-win.zip 手动解压）。ANDROID_USER_HOME、TEMP/TMP 指到有写权限的工作目录。Gradle wrapper 的 networkTimeout 调到 120000；官方源连不上就从 repo.huaweicloud.com/gradle/ 下同名包放进 wrapper 缓存。Windows 下用 powershell（Windows PowerShell 5.1），脚本注释用英文。产物在 android/app/build/outputs/apk/debug/app-debug.apk。
+7. 固定使用同一份 debug keystore 签名，并备份到安全位置；以后覆盖升级靠它保留数据。
+8. 把 APK 上传到 cat-home 仓库的 apk/ 目录，把下载链接给我；说明怎么升级（每次递增 versionCode；可选做一个 App 内检查更新提示）。
+不要改我的 content.js 文案、cloud.js 地址 / anon key 和云端数据库。列一下你改过的文件和验证步骤。
+          </textarea>
+          <p class="io-note">也可以先读项目里的 <code>docs/AI-HANDOFF.md</code>，再让 AI 按上面这段做。</p>
+        `
+      },
     ]
   },
 
